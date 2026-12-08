@@ -1,0 +1,253 @@
+<Window x:Class="WHDM.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:WHDM.Views"
+    Title="WarHead Download Manager">
+  <Grid x:Name="Root" RequestedTheme="Dark" Background="Transparent" AllowDrop="True" DragOver="RootDragOver" Drop="RootDrop">
+    <Grid.Resources>
+      <!-- Shared by the column header and every row so the columns line up exactly. -->
+      <GridLength x:Key="ColType">56</GridLength>
+      <GridLength x:Key="ColSize">84</GridLength>
+      <GridLength x:Key="ColProgress">184</GridLength>
+      <GridLength x:Key="ColSpeed">92</GridLength>
+      <GridLength x:Key="ColLeft">64</GridLength>
+      <GridLength x:Key="ColAction">44</GridLength>
+    </Grid.Resources>
+    <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="*"/><RowDefinition Height="26"/></Grid.RowDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="208"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+    <!-- Title bar + toolbar -->
+    <Grid x:Name="Chrome" Grid.ColumnSpan="2" Background="{ThemeResource ChromeFill}" BorderBrush="{ThemeResource Rule}" BorderThickness="0,0,0,1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="208"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel Orientation="Horizontal" Spacing="9" Padding="14,0,0,0" VerticalAlignment="Center">
+        <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+          <Canvas Width="64" Height="64">
+            <Path Fill="{ThemeResource PageInk}" Data="M 24,11 C 24,7 26,6 28,6 L 36,6 C 38,6 40,7 40,11 L 40,36 C 40,46 36,52 32,58 C 28,52 24,46 24,36 Z"/>
+            <Path Fill="{ThemeResource PageInk}" Data="M 23,9 L 14,17 L 14,25 L 23,21 Z M 41,9 L 50,17 L 50,25 L 41,21 Z"/>
+            <Path Fill="{ThemeResource SignalFill}" Data="M 24,27 L 40,27 L 40,33 L 24,33 Z"/>
+          </Canvas>
+        </Viewbox>
+        <TextBlock Margin="0,2,0,0" Text="WHDM" FontFamily="{StaticResource Numeric}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Padding="8,0,0,0">
+        <Button Style="{StaticResource SignalButton}" Click="AddClick" ToolTipService.ToolTip="Add a download (Ctrl+N)" AutomationProperties.Name="Add URL">
+          <Grid ColumnSpacing="7">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <FontIcon Glyph="&#xE710;" FontSize="11" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text="Add URL" TextLineBounds="Tight" VerticalAlignment="Center"/>
+          </Grid>
+        </Button>
+        <Border Width="10"/>
+        <Button Style="{StaticResource IconButton}" Click="ResumeClick" ToolTipService.ToolTip="Resume" AutomationProperties.Name="Resume"><FontIcon Glyph="&#xE768;" FontSize="16"/></Button>
+        <Button Style="{StaticResource IconButton}" Click="PauseClick" ToolTipService.ToolTip="Pause" AutomationProperties.Name="Pause"><FontIcon Glyph="&#xE769;" FontSize="16"/></Button>
+        <Button Style="{StaticResource IconButton}" Click="RemoveClick" ToolTipService.ToolTip="Remove (Del)" AutomationProperties.Name="Remove"><FontIcon Glyph="&#xE74D;" FontSize="16"/></Button>
+        <Rectangle Width="1" Height="16" Fill="{ThemeResource Rule}" Margin="6,0"/>
+        <Button Style="{StaticResource IconButton}" Click="OpenFolderClick" ToolTipService.ToolTip="Show in folder" AutomationProperties.Name="Show in folder"><FontIcon Glyph="&#xE8B7;" FontSize="16"/></Button>
+        <Button Style="{StaticResource IconButton}" ToolTipService.ToolTip="More" AutomationProperties.Name="More">
+          <FontIcon Glyph="&#xE712;" FontSize="16"/>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+              <MenuFlyoutItem Text="Add several links…" Click="BatchClick"/>
+              <MenuFlyoutSeparator/>
+              <MenuFlyoutItem Text="Resume all" Click="ResumeAllClick"/>
+              <MenuFlyoutItem Text="Pause all" Click="PauseAllClick"/>
+              <MenuFlyoutItem Text="Clear finished" Click="ClearFinishedClick"/>
+              <MenuFlyoutItem Text="Delete selected with files…" Click="DeleteFilesClick"/>
+              <MenuFlyoutSeparator/>
+              <MenuFlyoutItem Text="Open download folder" Click="OpenDownloadsClick"/>
+              <MenuFlyoutSubItem Text="Tools">
+                <MenuFlyoutItem Text="Install yt-dlp" Tag="yt-dlp" Click="InstallToolClick"/>
+                <MenuFlyoutItem Text="Update yt-dlp" Click="UpdateYtDlpClick"/>
+                <MenuFlyoutItem Text="Install ffmpeg" Tag="ffmpeg" Click="InstallToolClick"/>
+                <MenuFlyoutSeparator/>
+                <MenuFlyoutItem Text="Open data folder" Click="OpenDataClick"/>
+                <MenuFlyoutItem Text="Firefox extension…" Click="ExtensionClick"/>
+              </MenuFlyoutSubItem>
+              <MenuFlyoutItem Text="Settings" Click="SettingsClick"/>
+              <MenuFlyoutItem Text="About WHDM" Click="AboutClick"/>
+              <MenuFlyoutSeparator/>
+              <MenuFlyoutItem Text="Exit" Click="ExitClick"/>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+
+      <Grid Grid.Column="2" x:Name="DragSurface" Background="Transparent"/>
+
+      <TextBox Grid.Column="3" x:Name="SearchBox" Width="220" Height="28" MinHeight="0" Padding="10,4,10,0" VerticalAlignment="Center"
+               PlaceholderText="Search" FontSize="13" Background="{ThemeResource FieldFill}" Margin="0,0,8,0"
+               TextChanged="SearchChanged" AutomationProperties.Name="Search downloads"/>
+
+      <StackPanel Grid.Column="4" Orientation="Horizontal">
+        <Button Style="{StaticResource CaptionButton}" Width="40" Click="SettingsClick" ToolTipService.ToolTip="Settings (Ctrl+,)" AutomationProperties.Name="Settings"><FontIcon Glyph="&#xE713;" FontSize="15"/></Button>
+        <Button Style="{StaticResource CaptionButton}" Click="MinimizeClick" AutomationProperties.Name="Minimize"><FontIcon Glyph="&#xE921;" FontSize="10"/></Button>
+        <Button Style="{StaticResource CaptionButton}" Click="MaximizeClick" x:Name="MaximizeButton" AutomationProperties.Name="Maximize"><FontIcon x:Name="MaximizeGlyph" Glyph="&#xE922;" FontSize="10"/></Button>
+        <Button Style="{StaticResource CaptionButton}" Click="CloseClick" x:Name="CloseButton" AutomationProperties.Name="Close"><FontIcon Glyph="&#xE8BB;" FontSize="10"/></Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Sidebar -->
+    <Grid x:Name="Sidebar" Grid.Row="1" Background="{ThemeResource ChromeFill}" BorderBrush="{ThemeResource Rule}" BorderThickness="0,0,1,0" Padding="8,12,8,8">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <TextBlock Text="Status" Style="{StaticResource GroupLabel}"/>
+      <ListView Grid.Row="1" x:Name="NavList" SelectionMode="Single" ItemContainerStyle="{StaticResource NavItem}"
+                SelectionChanged="NavSelectionChanged" AutomationProperties.Name="Status filters">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="local:NavEntry">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{x:Bind Swatch}" Visibility="{x:Bind SwatchVisibility}" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{x:Bind Label}" FontSize="13" VerticalAlignment="Center"/>
+              <TextBlock Margin="0,2,0,0" Grid.Column="2" Text="{x:Bind Count, Mode=OneWay}" FontFamily="{StaticResource Numeric}" FontSize="12" Foreground="{ThemeResource FaintInk}" VerticalAlignment="Center"/>
+            </Grid>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+      <TextBlock Grid.Row="2" Text="Type" Style="{StaticResource GroupLabel}" Margin="10,14,0,4"/>
+      <ListView Grid.Row="3" x:Name="CategoryList" SelectionMode="Single" ItemContainerStyle="{StaticResource NavItem}"
+                SelectionChanged="NavSelectionChanged" AutomationProperties.Name="File types">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="local:NavEntry">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Rectangle Width="8" Height="8" RadiusX="2" RadiusY="2" Fill="{x:Bind Swatch}" Visibility="{x:Bind SwatchVisibility}" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{x:Bind Label}" FontSize="13" VerticalAlignment="Center"/>
+              <TextBlock Margin="0,2,0,0" Grid.Column="2" Text="{x:Bind Count, Mode=OneWay}" FontFamily="{StaticResource Numeric}" FontSize="12" Foreground="{ThemeResource FaintInk}" VerticalAlignment="Center"/>
+            </Grid>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+    </Grid>
+
+    <!-- Download table -->
+    <Grid x:Name="Page" Grid.Row="1" Grid.Column="1" Background="{ThemeResource ListFill}">
+      <Grid.RowDefinitions><RowDefinition Height="30"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+      <Grid Background="{ThemeResource HeaderFill}" BorderBrush="{ThemeResource Rule}" BorderThickness="0,0,0,1" Padding="14,0,6,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="{StaticResource ColType}"/><ColumnDefinition Width="*"/><ColumnDefinition Width="{StaticResource ColSize}"/>
+          <ColumnDefinition Width="{StaticResource ColProgress}"/><ColumnDefinition Width="{StaticResource ColSpeed}"/>
+          <ColumnDefinition Width="{StaticResource ColLeft}"/><ColumnDefinition Width="{StaticResource ColAction}"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="Type" Style="{StaticResource ColumnHeader}"/>
+        <TextBlock Grid.Column="1" x:Name="NameHeader" Text="Name" Style="{StaticResource ColumnHeader}"/>
+        <TextBlock Grid.Column="2" Text="Size" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right" Margin="0,2,16,0"/>
+        <TextBlock Grid.Column="3" Text="Progress" Style="{StaticResource ColumnHeader}"/>
+        <TextBlock Grid.Column="4" Text="Speed" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right"/>
+        <TextBlock Grid.Column="5" Text="Left" Style="{StaticResource ColumnHeader}" HorizontalAlignment="Right"/>
+      </Grid>
+
+      <InfoBar Grid.Row="1" x:Name="Notice" IsOpen="False" Margin="0" CornerRadius="5" Closed="NoticeClosed"/>
+
+      <ListView Grid.Row="2" x:Name="DownloadList" SelectionMode="Extended" ItemContainerStyle="{StaticResource RowItem}"
+                SelectionChanged="DownloadSelectionChanged" DoubleTapped="DownloadDoubleTapped" RightTapped="DownloadRightTapped"
+                KeyDown="DownloadKeyDown" AutomationProperties.Name="Downloads">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="local:DownloadRow">
+            <Grid Padding="14,0,6,0" Background="Transparent" ToolTipService.ToolTip="{x:Bind Tooltip, Mode=OneWay}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{StaticResource ColType}"/><ColumnDefinition Width="*"/><ColumnDefinition Width="{StaticResource ColSize}"/>
+                <ColumnDefinition Width="{StaticResource ColProgress}"/><ColumnDefinition Width="{StaticResource ColSpeed}"/>
+                <ColumnDefinition Width="{StaticResource ColLeft}"/><ColumnDefinition Width="{StaticResource ColAction}"/>
+              </Grid.ColumnDefinitions>
+              <Border Width="40" Height="18" CornerRadius="3" Background="{x:Bind TagFill, Mode=OneWay}" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <TextBlock Text="{x:Bind FileTag, Mode=OneWay}" Foreground="{x:Bind TagInk, Mode=OneWay}" FontFamily="{StaticResource Numeric}"
+                           FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,1"/>
+              </Border>
+              <TextBlock Grid.Column="1" Text="{x:Bind Name, Mode=OneWay}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0"/>
+              <TextBlock Grid.Column="2" Text="{x:Bind SizeText, Mode=OneWay}" FontFamily="{StaticResource Numeric}" FontSize="13" Foreground="{ThemeResource MutedInk}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,2,16,0"/>
+              <Grid Grid.Column="3" ColumnSpacing="10" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="44"/></Grid.ColumnDefinitions>
+                <ProgressBar Value="{x:Bind Progress, Mode=OneWay}" IsIndeterminate="{x:Bind Indeterminate, Mode=OneWay}" Foreground="{x:Bind BarBrush, Mode=OneWay}"
+                             Background="{ThemeResource TrackFill}" Maximum="100" Height="4" MinHeight="4" CornerRadius="2" VerticalAlignment="Center"/>
+                <TextBlock Margin="0,2,0,0" Grid.Column="1" Text="{x:Bind StateText, Mode=OneWay}" Foreground="{x:Bind StateInk, Mode=OneWay}" FontFamily="{StaticResource Numeric}"
+                           FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </Grid>
+              <TextBlock Margin="0,2,0,0" Grid.Column="4" Text="{x:Bind SpeedText, Mode=OneWay}" FontFamily="{StaticResource Numeric}" FontSize="13" Foreground="{ThemeResource SignalInk}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              <TextBlock Margin="0,2,0,0" Grid.Column="5" Text="{x:Bind EtaText, Mode=OneWay}" FontFamily="{StaticResource Numeric}" FontSize="13" Foreground="{ThemeResource MutedInk}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              <Button Grid.Column="6" Style="{StaticResource IconButton}" Width="28" Tag="{x:Bind Self}" Click="RowActionClick" HorizontalAlignment="Right"
+                      ToolTipService.ToolTip="{x:Bind ActionTip, Mode=OneWay}" AutomationProperties.Name="{x:Bind ActionTip, Mode=OneWay}">
+                <FontIcon Glyph="{x:Bind ActionGlyph, Mode=OneWay}" FontSize="13"/>
+              </Button>
+            </Grid>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+
+      <!-- Empty state: centered in the table area -->
+      <StackPanel Grid.Row="2" x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6" Visibility="Collapsed" Margin="0,0,0,40">
+        <Viewbox Width="36" Height="36" HorizontalAlignment="Center" Margin="0,0,0,6">
+          <Canvas Width="64" Height="64">
+            <Path Fill="{ThemeResource FaintInk}" Data="M 24,11 C 24,7 26,6 28,6 L 36,6 C 38,6 40,7 40,11 L 40,36 C 40,46 36,52 32,58 C 28,52 24,46 24,36 Z"/>
+            <Path Fill="{ThemeResource FaintInk}" Data="M 23,9 L 14,17 L 14,25 L 23,21 Z M 41,9 L 50,17 L 50,25 L 41,21 Z"/>
+            <Path Fill="{ThemeResource SignalFill}" Data="M 24,27 L 40,27 L 40,33 L 24,33 Z"/>
+          </Canvas>
+        </Viewbox>
+        <TextBlock Margin="0,2,0,0" x:Name="EmptyTitle" Text="No downloads yet" FontFamily="{StaticResource Numeric}" FontSize="17" HorizontalAlignment="Center"/>
+        <TextBlock x:Name="EmptyText" Text="Paste a link with Ctrl+V, drop one here, or send it from Firefox." FontSize="13"
+                   Foreground="{ThemeResource MutedInk}" HorizontalAlignment="Center" TextAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,10,0,0">
+          <Button Style="{StaticResource SignalButton}" Click="AddClick" Padding="14,0,14,2">Add URL</Button>
+          <Button Style="{StaticResource TextButton}" Click="PasteClick">Paste link</Button>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Selected download -->
+      <Grid Grid.Row="3" x:Name="Details" Visibility="Collapsed" Background="{ThemeResource HeaderFill}" BorderBrush="{ThemeResource Rule}" BorderThickness="0,1,0,0"
+            Padding="17,10,14,10" RowSpacing="8">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border x:Name="SegmentTrack" Height="6" CornerRadius="3" Background="{ThemeResource TrackFill}" SizeChanged="SegmentTrackSizeChanged">
+          <Canvas x:Name="SegmentCanvas"/>
+        </Border>
+        <Grid Grid.Row="1" ColumnSpacing="12" RowSpacing="2">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="64"/><ColumnDefinition Width="*"/><ColumnDefinition Width="64"/><ColumnDefinition Width="170"/>
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+          <TextBlock Text="Address" FontSize="12" Foreground="{ThemeResource FaintInk}"/>
+          <TextBlock Grid.Column="1" x:Name="DetailUrl" FontSize="12" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True"/>
+          <TextBlock Grid.Row="1" Text="Saved to" FontSize="12" Foreground="{ThemeResource FaintInk}"/>
+          <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DetailPath" FontSize="12" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True"/>
+          <TextBlock Grid.Row="2" Text="Engine" FontSize="12" Foreground="{ThemeResource FaintInk}"/>
+          <TextBlock Grid.Row="2" Grid.Column="1" x:Name="DetailEngine" FontSize="12" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" Text="Status" FontSize="12" Foreground="{ThemeResource FaintInk}"/>
+          <TextBlock Grid.Column="3" x:Name="DetailStatus" FontSize="12" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Row="1" Grid.Column="2" Text="Size" FontSize="12" Foreground="{ThemeResource FaintInk}"/>
+          <TextBlock Margin="0,2,0,0" Grid.Row="1" Grid.Column="3" x:Name="DetailSize" FontSize="12" FontFamily="{StaticResource Numeric}"/>
+          <TextBlock Grid.Row="2" Grid.Column="2" Text="Added" FontSize="12" Foreground="{ThemeResource FaintInk}"/>
+          <TextBlock Margin="0,2,0,0" Grid.Row="2" Grid.Column="3" x:Name="DetailAdded" FontSize="12" FontFamily="{StaticResource Numeric}"/>
+        </Grid>
+      </Grid>
+    </Grid>
+
+    <!-- Status bar -->
+    <Grid Grid.Row="2" Grid.ColumnSpan="2" Background="{ThemeResource ChromeFill}" BorderBrush="{ThemeResource Rule}" BorderThickness="0,1,0,0" Padding="14,0,6,0" ColumnSpacing="10">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <Grid x:Name="GraphHost" Width="72" Height="14" VerticalAlignment="Center">
+        <Polygon x:Name="GraphFill"/>
+        <Polyline x:Name="GraphLine" StrokeThickness="1.2" StrokeLineJoin="Round"/>
+      </Grid>
+      <TextBlock Margin="0,2,0,0" Grid.Column="1" x:Name="TotalSpeed" Text="Idle" FontFamily="{StaticResource Numeric}" FontSize="12" Foreground="{ThemeResource SignalInk}" VerticalAlignment="Center" MinWidth="64"/>
+      <TextBlock Grid.Column="2" x:Name="ActiveSummary" FontSize="12" Foreground="{ThemeResource MutedInk}" VerticalAlignment="Center"/>
+      <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+        <Button x:Name="YtDlpChip" Click="ToolChipClick" Tag="yt-dlp" Style="{StaticResource IconButton}" Width="Auto" Height="22" Padding="8,0">
+          <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse x:Name="YtDlpDot" Width="6" Height="6" VerticalAlignment="Center"/><TextBlock Text="yt-dlp" FontSize="12" VerticalAlignment="Center"/></StackPanel>
+        </Button>
+        <Button x:Name="FfmpegChip" Click="ToolChipClick" Tag="ffmpeg" Style="{StaticResource IconButton}" Width="Auto" Height="22" Padding="8,0">
+          <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse x:Name="FfmpegDot" Width="6" Height="6" VerticalAlignment="Center"/><TextBlock Text="ffmpeg" FontSize="12" VerticalAlignment="Center"/></StackPanel>
+        </Button>
+        <Button x:Name="BridgeChip" Click="ExtensionClick" Style="{StaticResource IconButton}" Width="Auto" Height="22" Padding="8,0">
+          <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse x:Name="BridgeDot" Width="6" Height="6" VerticalAlignment="Center"/><TextBlock x:Name="BridgeLabel" Text="Firefox" FontSize="12" VerticalAlignment="Center"/></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { --accent:#f2c230; --ink:#e9ebe1; --muted:#a1a694; --bg:#1e221b; --panel:#262b22; --rule:#343a2d; }
+    @media (prefers-color-scheme: light) { :root { --accent:#e2a900; --ink:#20241b; --muted:#5c6252; --bg:#f6f6f0; --panel:#eeefe6; --rule:#d4d6c8; } }
+    body { font:13px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); max-width:640px; margin:0; padding:24px; min-height:100vh; box-sizing:border-box; }
+    h1 { font:600 20px Bahnschrift,"Segoe UI",sans-serif; margin:0 0 16px; }
+    fieldset { border:1px solid var(--rule); background:var(--panel); border-radius:6px; margin:0 0 14px; padding:10px 16px 16px; }
+    legend { font-weight:600; padding:0 6px; }
+    label { display:block; margin:8px 0 4px; }
+    input[type=number], textarea { background:transparent; color:var(--ink); border:1px solid var(--rule); border-radius:8px; padding:6px 8px; }
+    input[type=number] { width:120px; }
+    input[type=checkbox] { accent-color:var(--accent); }
+    textarea { width:100%; min-height:84px; font:12px Consolas,monospace; box-sizing:border-box; }
+    .check { display:flex; gap:8px; align-items:center; margin:6px 0; }
+    .hint { color:var(--muted); font-size:12px; }
+    button { height:30px; padding:0 18px; border:0; border-radius:5px; background:var(--accent); color:#1a1a12; font-weight:600; cursor:pointer; }
+    #saved { color:#3eb26e; margin-left:10px; }
+  </style>
+</head>
+<body>
+  <h1>WHDM – Options</h1>
+  <fieldset>
+    <legend>Connection</legend>
+    <label for="port">App port</label>
+    <input type="number" id="port" min="1024" max="65535">
+    <div class="hint">Must match Options → Browser → Integration port in the desktop app (default 47800).</div>
+  </fieldset>
+  <fieldset>
+    <legend>Download takeover</legend>
+    <div class="check"><input type="checkbox" id="intercept"><label for="intercept" style="margin:0">Send browser downloads to WHDM</label></div>
+    <label for="extensions">Only for these file types (empty = all downloads)</label>
+    <textarea id="extensions"></textarea>
+    <label for="minSizeKB">Ignore files smaller than (KB, 0 = no limit)</label>
+    <input type="number" id="minSizeKB" min="0">
+    <div class="hint">If the app is not running, downloads continue in Firefox as usual.</div>
+  </fieldset>
+  <fieldset>
+    <legend>Video detection</legend>
+    <div class="check"><input type="checkbox" id="sniffMedia"><label for="sniffMedia" style="margin:0">Detect video, audio and HLS/DASH streams on pages</label></div>
+    <div class="check"><input type="checkbox" id="overlay"><label for="overlay" style="margin:0">Show a "Download video" button over videos (reload pages after changing)</label></div>
+  </fieldset>
+  <button id="save">Save</button><span id="saved"></span>
+  <script src="options.js"></script>
+</body>
+</html>

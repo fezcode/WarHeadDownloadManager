@@ -1,0 +1,123 @@
+# WHDM installer -- built with Forge (https://github.com/fezcode/Forge)
+#
+#   .\build-installer.ps1          publish + build dist/installer/WHDM-Setup-<version>.exe
+#
+# Keep [app] version in step with <Version> in src/WHDM/WHDM.csproj: use .\version.ps1,
+# never edit the numbers by hand.
+
+[app]
+name    = "WHDM"
+version = "1.0.0"
+id      = "com.fezcode.whdm"
+icon    = "src/WHDM/Assets/WHDM.ico"
+
+[meta]
+publisher   = "Fezcode"
+homepage    = "https://github.com/fezcode/WarHeadDownloadManager"
+support_url = "https://github.com/fezcode/WarHeadDownloadManager/issues"
+comments    = "WarHead Download Manager: multi-connection downloads, video and music from 1800+ sites, MP3 extraction and a Firefox extension."
+
+[ui]
+# glass = frosted acrylic, like WHDM's own window.
+theme        = "glass"
+window_title = "WHDM 1.0.0 Setup"
+
+[install]
+# Per-user: no elevation, and WHDM keeps yt-dlp/ffmpeg up to date in %APPDATA% without admin rights.
+default_dir = "${LOCALAPPDATA}/Programs/WHDM"
+
+[uninstall]
+keep          = []
+# Settings, the download list and the yt-dlp/ffmpeg WHDM installed. A plain uninstall keeps them;
+# "Also remove my settings and data" (--purge-settings) deletes them. Downloaded files are never touched.
+settings_dirs = ["${APPDATA}/fezcode/WHDM"]
+
+# --- wizard -----------------------------------------------------------------
+
+[[steps]]
+type  = "welcome"
+title = "WHDM 1.0.0"
+body  = "This will install WarHead Download Manager 1.0.0 on your computer.\n\nWHDM downloads files over many connections at once and resumes where it left off, and saves video or music from YouTube, Dailymotion and 1800+ other sites.\n\nClick Next to continue."
+
+[[steps]]
+type           = "license"
+title          = "License Agreement"
+body           = "WHDM is released under the MIT License. Please review the terms below before continuing."
+file           = "LICENSE.txt"
+require_scroll = true
+
+[[steps]]
+type  = "folder"
+title = "Select Folder"
+body  = "Choose where to install WHDM 1.0.0."
+
+[[steps]]
+type  = "shortcuts"
+title = "Select Optional Tasks"
+body  = "Check the items you would like the installer to perform."
+
+[[steps]]
+type  = "install"
+title = "Installing..."
+body  = "Copying files to your system."
+
+[[steps]]
+type  = "finish"
+title = "Installation Complete"
+body  = "WHDM has been installed.\n\nOn first start it sets up yt-dlp and ffmpeg for video and music sites by itself. The Firefox extension is in the extension folder inside the install directory.\n\nClick Finish to close the installer."
+
+[[steps.launches]]
+kind    = "app"
+target  = "${INSTALLDIR}/WHDM.exe"
+label   = "Open WHDM"
+checked = true
+
+# --- payload ----------------------------------------------------------------
+
+# The self-contained publish folder from build.ps1 (WinUI 3 cannot be single-file).
+# It already contains the unpacked Firefox extension under extension/.
+[[dirs]]
+src = "dist/win-x64"
+dst = "${INSTALLDIR}"
+
+[[files]]
+src = "LICENSE.txt"
+dst = "${INSTALLDIR}/LICENSE.txt"
+
+[[files]]
+src = "README.md"
+dst = "${INSTALLDIR}/README.md"
+
+# --- shortcuts --------------------------------------------------------------
+
+[[shortcuts]]
+target   = "${INSTALLDIR}/WHDM.exe"
+location = "${DESKTOP}"
+name     = "WHDM"
+icon     = "${INSTALLDIR}/WHDM.exe"
+label    = "Create a desktop shortcut"
+optional = true
+default  = true
+
+[[shortcuts]]
+target   = "${INSTALLDIR}/WHDM.exe"
+location = "${STARTMENU}/Fezcode"
+name     = "WHDM"
+icon     = "${INSTALLDIR}/WHDM.exe"
+label    = "Create a Start Menu entry"
+optional = true
+default  = true
+
+# --- registry ---------------------------------------------------------------
+
+[[registry]]
+hive  = "HKCU"
+key   = "Software\\Fezcode\\WHDM"
+value = "InstallDir"
+data  = "${INSTALLDIR}"
+
+[[registry]]
+hive  = "HKCU"
+key   = "Software\\Fezcode\\WHDM"
+value = "Version"
+data  = "1.0.0"

@@ -1,0 +1,90 @@
+<ContentDialog x:Class="WHDM.Views.SettingsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Settings" CloseButtonText="Done" DefaultButton="Close">
+  <ContentDialog.Resources>
+    <x:Double x:Key="ContentDialogMaxWidth">640</x:Double>
+  </ContentDialog.Resources>
+  <Grid Width="480" RowSpacing="14">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <SelectorBar x:Name="Sections" SelectionChanged="SectionChanged">
+      <SelectorBarItem x:Name="AppearanceTab" Text="Appearance" IsSelected="True"/>
+      <SelectorBarItem x:Name="DownloadsTab" Text="Downloads"/>
+      <SelectorBarItem x:Name="MediaTab" Text="Video &amp; audio"/>
+      <SelectorBarItem x:Name="IntegrationTab" Text="Integration"/>
+    </SelectorBar>
+    <ScrollViewer Grid.Row="1" MaxHeight="440" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Grid Padding="2,0,12,6">
+        <StackPanel x:Name="AppearancePage" Spacing="16">
+          <ComboBox x:Name="ThemeChoice" Header="Window theme" HorizontalAlignment="Stretch">
+            <x:String>Use Windows setting</x:String><x:String>Light</x:String><x:String>Dark</x:String>
+          </ComboBox>
+          <StackPanel Spacing="8">
+            <TextBlock Text="App color"/>
+            <StackPanel x:Name="Swatches" Orientation="Horizontal" Spacing="6"/>
+            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,8" AutomationProperties.Name="Choose custom app color">
+              <Button.Flyout><Flyout><ColorPicker x:Name="Picker" IsAlphaEnabled="False" IsHexInputVisible="True" IsMoreButtonVisible="True"/></Flyout></Button.Flyout>
+              <Grid ColumnSpacing="9">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Border Width="17" Height="17" CornerRadius="8" BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"><Border.Background><SolidColorBrush x:Name="CurrentSwatch"/></Border.Background></Border>
+                <TextBlock Grid.Column="1" Text="Custom color…"/>
+                <TextBlock Grid.Column="2" x:Name="HexValue" FontSize="12" VerticalAlignment="Center"/>
+              </Grid>
+            </Button>
+          </StackPanel>
+          <Grid><TextBlock Text="Glass transparency"/><TextBlock x:Name="GlassValue" HorizontalAlignment="Right"/></Grid>
+          <Slider x:Name="GlassSlider" Minimum="0" Maximum="100" StepFrequency="5" Margin="0,-12,0,0" AutomationProperties.Name="Glass transparency"/>
+        </StackPanel>
+
+        <StackPanel x:Name="DownloadsPage" Spacing="14" Visibility="Collapsed">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBox x:Name="FolderBox" Header="Download folder"/>
+            <Button Grid.Column="1" VerticalAlignment="Bottom" Click="BrowseFolder" ToolTipService.ToolTip="Choose folder"><FontIcon Glyph="&#xE838;" FontSize="14"/></Button>
+          </Grid>
+          <ToggleSwitch x:Name="CategoriesSwitch" Header="Sort into category folders (Video, Music, Documents…)"/>
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <NumberBox x:Name="ConnectionsBox" Header="Connections per file" Minimum="1" Maximum="32" SpinButtonPlacementMode="Compact"/>
+            <NumberBox Grid.Column="1" x:Name="ConcurrentBox" Header="Downloads at once" Minimum="1" Maximum="20" SpinButtonPlacementMode="Compact"/>
+          </Grid>
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <NumberBox x:Name="LimitBox" Header="Speed limit, KB/s (0 = none)" Minimum="0" Maximum="10000000" SmallChange="100" LargeChange="1000" SpinButtonPlacementMode="Compact"/>
+            <NumberBox Grid.Column="1" x:Name="RetriesBox" Header="Retries" Minimum="0" Maximum="100" SpinButtonPlacementMode="Compact"/>
+          </Grid>
+          <ToggleSwitch x:Name="ResumeSwitch" Header="Resume unfinished downloads on start"/>
+          <ToggleSwitch x:Name="NotifySwitch" Header="Notify when a download finishes"/>
+          <TextBox x:Name="AgentBox" Header="User agent"/>
+        </StackPanel>
+
+        <StackPanel x:Name="MediaPage" Spacing="14" Visibility="Collapsed">
+          <ComboBox x:Name="QualityChoice" Header="Default quality" HorizontalAlignment="Stretch"/>
+          <ToggleSwitch x:Name="Mp4Switch" Header="Prefer MP4 when merging video and audio"/>
+          <ToggleSwitch x:Name="AutoToolsSwitch" Header="Install and update yt-dlp and ffmpeg automatically"/>
+          <ComboBox x:Name="CookiesChoice" Header="Read cookies from (for age-restricted or members-only videos)" HorizontalAlignment="Stretch"/>
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBox x:Name="YtDlpBox" Header="yt-dlp.exe" PlaceholderText="Found automatically"/>
+            <Button Grid.Column="1" VerticalAlignment="Bottom" Tag="yt" Click="BrowseExe"><FontIcon Glyph="&#xE8E5;" FontSize="14"/></Button>
+          </Grid>
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBox x:Name="FfmpegBox" Header="ffmpeg.exe" PlaceholderText="Found automatically"/>
+            <Button Grid.Column="1" VerticalAlignment="Bottom" Tag="ff" Click="BrowseExe"><FontIcon Glyph="&#xE8E5;" FontSize="14"/></Button>
+          </Grid>
+          <TextBlock x:Name="ToolsNote" FontSize="12" TextWrapping="Wrap" Opacity="0.75"/>
+        </StackPanel>
+
+        <StackPanel x:Name="IntegrationPage" Spacing="14" Visibility="Collapsed">
+          <NumberBox x:Name="PortBox" Header="Firefox extension port" Minimum="1024" Maximum="65535" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200"/>
+          <TextBlock FontSize="12" TextWrapping="Wrap" Opacity="0.75"
+                     Text="The Firefox extension sends downloads, links and detected videos to WHDM over 127.0.0.1. Only browser extensions are accepted; web pages cannot add downloads. The port must match the extension's options."/>
+          <ToggleSwitch x:Name="AskSwitch" Header="Show the New download window for downloads from the browser"/>
+          <ToggleSwitch x:Name="ClipboardSwitch" Header="Watch the clipboard for download links"/>
+          <ToggleSwitch x:Name="TraySwitch" Header="Keep running in the tray when closed"/>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</ContentDialog>

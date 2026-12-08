@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon.svg" alt="">
+    <h1>WHDM</h1>
+    <span id="status" class="status">checking…</span>
+  </header>
+  <section>
+    <button id="pageVideo" class="primary">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="#fff"><path d="M6.4 1h3.2v6h3L8 11.6 3.4 7h3zM2 13h12v2H2z"/></svg>
+      Download video / audio from this page
+    </button>
+    <div class="row">
+      <button id="pageAudio" class="secondary">Audio only (MP3)</button>
+      <button id="allLinks" class="secondary">All links…</button>
+      <button id="pageUrl" class="secondary">Page address</button>
+    </div>
+    <div id="toast" class="toast"></div>
+  </section>
+  <section>
+    <h2>Detected media on this tab</h2>
+    <ul id="media"></ul>
+  </section>
+  <footer>
+    <label class="toggle"><input type="checkbox" id="intercept"> Take over browser downloads</label>
+    <a id="options">Options</a>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>
