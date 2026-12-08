@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "WHDM – WarHead Download Manager",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Send downloads, links and videos (YouTube, Dailymotion, any page or stream) to WarHead Download Manager.",
   "icons": {
     "48": "icons/icon.svg",

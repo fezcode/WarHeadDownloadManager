@@ -5,8 +5,8 @@
 <h1 align="center">WarHead Download Manager</h1>
 
 <p align="center">
-  Multi-connection downloads that resume where they stopped, video and music from 1800+ sites,<br>
-  MP3 in one click, and a Firefox extension that sends everything to it.
+  Multi-connection downloads that resume where they stopped,<br>
+  video and music from 1800+ sites, and MP3 in one click.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
   &nbsp;&middot;&nbsp;
   <a href="docs/user-guide.md">User guide</a>
   &nbsp;&middot;&nbsp;
-  <a href="docs/firefox-extension.md">Firefox extension</a>
+  <a href="docs/video-and-audio.md">Video and audio</a>
 </p>
 
 <br>
@@ -65,33 +65,21 @@
 | **Extras** | Cover art, title and artist tags, chapters, embedded or separate subtitles, SponsorBlock, start-to-end clipping, thumbnail images. |
 | **Organizing** | Files sort into Video, Music, Documents, Compressed, Programs, Images and Other folders. The sidebar filters by status and type, and search narrows the list. |
 | **Desktop** | Clipboard watching, drag and drop of links, a tray icon with notifications, a batch window for many links at once, and a single instance that receives links from the command line. |
-| **Firefox** | Takes over browser downloads, puts a Download video / MP3 bar over videos, adds right-click menus, lists media found on the page and can grab all links. |
 | **Look** | Olive-drab surfaces with one signal color you choose, dark or light theme, adjustable glass. |
 
 ## Install
 
 1. Download `WHDM-Setup-<version>.exe` from the [latest release](https://github.com/fezcode/WarHeadDownloadManager/releases/latest) and run it. It installs for your user only, so it needs no administrator rights.
 2. Start WHDM. On the first start it sets up yt-dlp and ffmpeg in the background. The status bar shows them turning green.
-3. Add the Firefox extension (below), or just paste a link with **Ctrl+V**.
+3. Paste a link with **Ctrl+V**, drop one on the window, or copy one while WHDM runs.
 
 Requirements: Windows 10 version 1809 or later, or Windows 11, on x64. The installer brings its own .NET and Windows App SDK runtimes.
-
-## Firefox extension
-
-The extension sends downloads, links and videos to WHDM.
-
-- **Take over downloads:** browser downloads of the file types you choose go to WHDM. If WHDM isn't running, Firefox simply keeps the download.
-- **Bar over videos:** hover a video and a **Download video** and **MP3** bar appears in its corner.
-- **Right-click menus:** download a link, a video, an image, the page's video or its audio, all links on the page, or the links in a selection.
-- **Popup:** lists the video, audio and streams the page loaded, with one-click downloads.
-
-Install it from the release asset `whdm-firefox-<version>.xpi`, or load it temporarily from `about:debugging`. Details are in the [extension guide](docs/firefox-extension.md).
 
 ## Settings
 
 ![Settings, Appearance section: theme, app color swatches, glass transparency](docs/images/settings.png)
 
-Settings cover appearance, download behavior, video and audio defaults, and browser integration. See the [settings reference](docs/user-guide.md#settings).
+Settings cover appearance, download behavior, video and audio defaults, and desktop behavior. See the [settings reference](docs/user-guide.md#settings).
 
 ## Documentation
 
@@ -100,10 +88,9 @@ Settings cover appearance, download behavior, video and audio defaults, and brow
 | [User guide](docs/user-guide.md) | The main window, adding downloads, the queue, shortcuts, tray and clipboard, every setting |
 | [Video and audio](docs/video-and-audio.md) | Modes and options, how they map to yt-dlp and ffmpeg, playlists, clips, sign-in-only videos |
 | [yt-dlp and ffmpeg](docs/tools.md) | How WHDM finds, installs and updates them, and how to use your own copies |
-| [Firefox extension](docs/firefox-extension.md) | Installing, every feature, options, and the local protocol between extension and app |
-| [Architecture](docs/architecture.md) | How the downloader, the queue, the media pipeline and the browser bridge work |
+| [Architecture](docs/architecture.md) | How the downloader, the queue and the media pipeline work |
 | [Building and releasing](docs/building-and-releasing.md) | Building from source, versioning, the Forge installer and the release checklist |
-| [Troubleshooting](docs/troubleshooting.md) | Sites that stop working, failed downloads, the extension not connecting |
+| [Troubleshooting](docs/troubleshooting.md) | Sites that stop working, failed downloads, slow downloads |
 
 ## Build from source
 
@@ -112,7 +99,7 @@ You need Windows and the .NET 10 SDK.
 ```powershell
 git clone https://github.com/fezcode/WarHeadDownloadManager.git
 cd WarHeadDownloadManager
-.\build.ps1                       # app in dist\win-x64, extension in dist\whdm-firefox.xpi
+.\build.ps1                       # app in dist\win-x64
 .\build-installer.ps1             # dist\installer\WHDM-Setup-<version>.exe (needs ../Forge)
 ```
 

@@ -42,11 +42,11 @@ The button at the end of each row does the obvious next thing: pause a running d
 
 **Status bar.**
 - **Left:** a one-minute speed graph, the total speed, and how many downloads are running and queued.
-- **Right:** a dot each for yt-dlp, ffmpeg and the Firefox connection. Green means ready. Click a red dot to fix it. See [yt-dlp and ffmpeg](tools.md).
+- **Right:** a dot each for yt-dlp and ffmpeg. Green means ready. Click a red dot to fix it. See [yt-dlp and ffmpeg](tools.md).
 
 ## Adding downloads
 
-Open the add window with **Add URL**, **Ctrl+N**, or by pasting a link anywhere in the window with **Ctrl+V**. Links also arrive from the [Firefox extension](firefox-extension.md), the clipboard, drag and drop, and the command line (`WHDM.exe <url>`).
+Open the add window with **Add URL**, **Ctrl+N**, or by pasting a link anywhere in the window with **Ctrl+V**. Links also arrive from the clipboard, drag and drop, and the command line (`WHDM.exe <url>`).
 
 The window looks at the link before you choose anything:
 
@@ -65,7 +65,7 @@ The fields:
 
 **Download** starts right away, unless the queue is full. **Download later** adds the download paused. Several add windows can be open at once.
 
-**Many links at once.** **More → Add several links** opens the batch window. It is filled from the clipboard, and you can paste more. Tick the links you want, filter them by text or extension, choose a folder, then **Download** or **Add paused**. The Firefox extension's *Download all links* opens the same window.
+**Many links at once.** **More → Add several links** opens the batch window. It is filled from the clipboard, and you can paste more. Tick the links you want, filter them by text or file type, choose a folder, then **Download** or **Add paused**.
 
 ## Running, pausing and the queue
 
@@ -130,7 +130,7 @@ Open with the gear in the title bar, or **Ctrl+,**. Changes to appearance show i
 | Retries | 10 | Per connection, with growing pauses |
 | Resume unfinished downloads on start | Off | Otherwise they wait as Paused |
 | Notify when a download finishes | On | |
-| User agent | A current Firefox | Sent with file downloads, unless the browser supplied its own |
+| User agent | A current Firefox | Sent with file downloads |
 
 ### Video and audio
 
@@ -142,12 +142,10 @@ Open with the gear in the title bar, or **Ctrl+,**. Changes to appearance show i
 | Read cookies from | None | Read a browser's cookies for videos that need you to be signed in |
 | yt-dlp.exe, ffmpeg.exe | Found automatically | Point at your own copies |
 
-### Integration
+### Desktop
 
 | Setting | Default | |
 |---|---|---|
-| Firefox extension port | 47800 | Must match the extension's options |
-| Show the New download window for downloads from the browser | On | Off: browser downloads start right away with the defaults |
 | Watch the clipboard for download links | On | |
 | Keep running in the tray when closed | On | |
 

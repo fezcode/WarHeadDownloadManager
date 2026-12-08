@@ -7,7 +7,7 @@
 
 [app]
 name    = "WHDM"
-version = "1.0.0"
+version = "1.0.1"
 id      = "com.fezcode.whdm"
 icon    = "src/WHDM/Assets/WHDM.ico"
 
@@ -15,12 +15,12 @@ icon    = "src/WHDM/Assets/WHDM.ico"
 publisher   = "Fezcode"
 homepage    = "https://github.com/fezcode/WarHeadDownloadManager"
 support_url = "https://github.com/fezcode/WarHeadDownloadManager/issues"
-comments    = "WarHead Download Manager: multi-connection downloads, video and music from 1800+ sites, MP3 extraction and a Firefox extension."
+comments    = "WarHead Download Manager: multi-connection downloads, video and music from 1800+ sites, and MP3 extraction."
 
 [ui]
 # glass = frosted acrylic, like WHDM's own window.
 theme        = "glass"
-window_title = "WHDM 1.0.0 Setup"
+window_title = "WHDM 1.0.1 Setup"
 
 [install]
 # Per-user: no elevation, and WHDM keeps yt-dlp/ffmpeg up to date in %APPDATA% without admin rights.
@@ -36,8 +36,8 @@ settings_dirs = ["${APPDATA}/fezcode/WHDM"]
 
 [[steps]]
 type  = "welcome"
-title = "WHDM 1.0.0"
-body  = "This will install WarHead Download Manager 1.0.0 on your computer.\n\nWHDM downloads files over many connections at once and resumes where it left off, and saves video or music from YouTube, Dailymotion and 1800+ other sites.\n\nClick Next to continue."
+title = "WHDM 1.0.1"
+body  = "This will install WarHead Download Manager 1.0.1 on your computer.\n\nWHDM downloads files over many connections at once and resumes where it left off, and saves video or music from YouTube, Dailymotion and 1800+ other sites.\n\nClick Next to continue."
 
 [[steps]]
 type           = "license"
@@ -49,7 +49,7 @@ require_scroll = true
 [[steps]]
 type  = "folder"
 title = "Select Folder"
-body  = "Choose where to install WHDM 1.0.0."
+body  = "Choose where to install WHDM 1.0.1."
 
 [[steps]]
 type  = "shortcuts"
@@ -64,7 +64,7 @@ body  = "Copying files to your system."
 [[steps]]
 type  = "finish"
 title = "Installation Complete"
-body  = "WHDM has been installed.\n\nOn first start it sets up yt-dlp and ffmpeg for video and music sites by itself. The Firefox extension is in the extension folder inside the install directory.\n\nClick Finish to close the installer."
+body  = "WHDM has been installed.\n\nOn first start it sets up yt-dlp and ffmpeg for video and music sites by itself.\n\nClick Finish to close the installer."
 
 [[steps.launches]]
 kind    = "app"
@@ -75,7 +75,6 @@ checked = true
 # --- payload ----------------------------------------------------------------
 
 # The self-contained publish folder from build.ps1 (WinUI 3 cannot be single-file).
-# It already contains the unpacked Firefox extension under extension/.
 [[dirs]]
 src = "dist/win-x64"
 dst = "${INSTALLDIR}"
@@ -120,4 +119,4 @@ data  = "${INSTALLDIR}"
 hive  = "HKCU"
 key   = "Software\\Fezcode\\WHDM"
 value = "Version"
-data  = "1.0.0"
+data  = "1.0.1"

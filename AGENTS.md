@@ -1,8 +1,10 @@
 # WHDM working and release notes
 
 WHDM (WarHead Download Manager) is a WinUI 3 app (C# / .NET 10 / Windows App SDK 1.8),
-published unpackaged and self-contained for `win-x64`, with a plain-JavaScript Firefox
-extension in `extension/firefox`. The installer is built with Forge (sibling `../Forge`).
+published unpackaged and self-contained for `win-x64`. The installer is built with Forge (sibling
+`../Forge`). A plain-JavaScript Firefox extension lives in `extension/firefox` but is not released yet:
+its UI in the app is hidden, the docs do not mention it, and `build.ps1` bundles it only with
+`-WithExtension`. Keep it that way until the extension is released.
 
 ## Ground rules
 
@@ -37,16 +39,14 @@ Only an explicit request to release triggers this. Stop and report any failure.
 1. `.\version.ps1 -Bump patch` (default) or `-Set x.y.z`; verify with `.\version.ps1`.
 2. `.\build-installer.ps1` writes `dist/installer/WHDM-Setup-<version>.exe` after checking the
    published binary's version. Forge needs `../Forge/build/forge.exe` (`gobake build` there).
-3. Copy `dist/whdm-firefox.xpi` to `dist/installer/whdm-firefox-<version>.xpi`.
-4. Commit the intended changes (never `dist/`), push `origin main`
+3. Commit the intended changes (never `dist/`), push `origin main`
    (`https://github.com/fezcode/WarHeadDownloadManager`); inspect `git remote -v`, never force-push.
-5. Tag `vX.Y.Z` on that commit, push the tag, and
-   `gh release create vX.Y.Z <setup.exe> <xpi> --title "WHDM vX.Y.Z" --notes-file <file>`.
+4. Tag `vX.Y.Z` on that commit, push the tag, and
+   `gh release create vX.Y.Z <setup.exe> --title "WHDM vX.Y.Z" --notes-file <file>`.
    Notes start with `## What's new`, then `### <feature>` sections, then `## Install`.
-6. Verify both assets on the release.
+5. Verify the Setup asset on the release.
 
 ## Build maintenance
 
-- `build.ps1` replaces only `dist/win-x64` and `dist/whdm-firefox.xpi`; old installers stay in
-  `dist/installer`.
+- `build.ps1` replaces only `dist/win-x64`; old installers stay in `dist/installer`.
 - Keep the Forge id `com.fezcode.whdm` stable.

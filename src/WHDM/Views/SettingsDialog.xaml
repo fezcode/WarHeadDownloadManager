@@ -11,7 +11,7 @@
       <SelectorBarItem x:Name="AppearanceTab" Text="Appearance" IsSelected="True"/>
       <SelectorBarItem x:Name="DownloadsTab" Text="Downloads"/>
       <SelectorBarItem x:Name="MediaTab" Text="Video &amp; audio"/>
-      <SelectorBarItem x:Name="IntegrationTab" Text="Integration"/>
+      <SelectorBarItem x:Name="IntegrationTab" Text="Desktop"/>
     </SelectorBar>
     <ScrollViewer Grid.Row="1" MaxHeight="440" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <Grid Padding="2,0,12,6">
@@ -77,10 +77,11 @@
         </StackPanel>
 
         <StackPanel x:Name="IntegrationPage" Spacing="14" Visibility="Collapsed">
-          <NumberBox x:Name="PortBox" Header="Firefox extension port" Minimum="1024" Maximum="65535" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200"/>
-          <TextBlock FontSize="12" TextWrapping="Wrap" Opacity="0.75"
+          <!-- Browser integration is hidden until the Firefox extension is released. -->
+          <NumberBox x:Name="PortBox" Visibility="Collapsed" Header="Firefox extension port" Minimum="1024" Maximum="65535" SpinButtonPlacementMode="Compact" HorizontalAlignment="Left" Width="200"/>
+          <TextBlock FontSize="12" TextWrapping="Wrap" Opacity="0.75" Visibility="Collapsed"
                      Text="The Firefox extension sends downloads, links and detected videos to WHDM over 127.0.0.1. Only browser extensions are accepted; web pages cannot add downloads. The port must match the extension's options."/>
-          <ToggleSwitch x:Name="AskSwitch" Header="Show the New download window for downloads from the browser"/>
+          <ToggleSwitch x:Name="AskSwitch" Visibility="Collapsed" Header="Show the New download window for downloads from the browser"/>
           <ToggleSwitch x:Name="ClipboardSwitch" Header="Watch the clipboard for download links"/>
           <ToggleSwitch x:Name="TraySwitch" Header="Keep running in the tray when closed"/>
         </StackPanel>

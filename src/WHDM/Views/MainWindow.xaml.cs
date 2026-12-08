@@ -188,7 +188,7 @@ public sealed partial class MainWindow : Window
             bool nothingAtAll = _mgr.Items.Count == 0 && _search.Length == 0;
             EmptyTitle.Text = nothingAtAll ? "No downloads yet" : _search.Length > 0 ? "No matches" : "Nothing in this view";
             EmptyText.Text = nothingAtAll
-                ? "Paste a link with Ctrl+V, drop one here, or send it from Firefox."
+                ? "Paste a link with Ctrl+V, or drop one here."
                 : _search.Length > 0 ? $"No download matches \"{_search}\"." : "Pick another filter on the left.";
         }
         EmptyState.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;

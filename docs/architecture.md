@@ -12,14 +12,13 @@ src/WHDM/
     MediaDownloader.cs     yt-dlp: probe formats, download, parse progress
     MediaChoice.cs         video/audio options -> yt-dlp/ffmpeg arguments
     DownloadManager.cs     list, queue, scheduling, persistence
-    BrowserBridge.cs       127.0.0.1 HTTP endpoint for the extension
+    BrowserBridge.cs       127.0.0.1 endpoint for single-instance handoff
     Tools.cs               find, install and update yt-dlp and ffmpeg
     Store.cs               settings.json and downloads.json
     AppSettings.cs, Util.cs, SpeedLimiter.cs
   Models/DownloadItem.cs   a download and its segments
   Chrome/                  palette, glass backdrop, window chrome, tray icon (Win32)
   Views/                   main window, add window, batch window, settings dialog
-extension/firefox/         WebExtension (background, content script, popup, options)
 ```
 
 ## Segmented HTTP downloads
@@ -56,7 +55,7 @@ Servers without range support get a single streamed connection, which restarts f
   - The final path arrives through `--print after_move:filepath`, so WHDM knows the real file name after merging or conversion.
   - `ERROR:` lines become the download's error message.
 - **Pause.** Kills the process tree, ffmpeg included. Resuming reruns yt-dlp, which continues its own `.part` files.
-- **Cookies.** Cookies from the extension are written to a temporary Netscape cookie file scoped to the site, passed with `--cookies`, and deleted afterwards. Alternatively, `--cookies-from-browser` uses a browser directly.
+- **Cookies.** With *Read cookies from* set, `--cookies-from-browser` hands yt-dlp that browser's session.
 
 ## Queue and persistence
 
@@ -66,9 +65,9 @@ Servers without range support get a single streamed connection, which restarts f
 - State is saved to `downloads.json` every few seconds while anything runs, and at exit. Saving takes each item's lock, so segment lists are captured consistently.
 - At start, items that were running are set to Paused, or Queued with *Resume unfinished downloads on start*.
 
-## Browser bridge
+## Single instance
 
-`BrowserBridge` is a small HTTP/1.1 server on `TcpListener` bound to `127.0.0.1`. It is deliberately not `HttpListener`, which needs URL ACLs. Its endpoints and origin rules are described in [Firefox extension](firefox-extension.md#how-it-talks-to-whdm). It also serves single-instance handoff: a second `WHDM.exe <url>` posts `/show` to the running one and exits.
+`BrowserBridge` is a small HTTP/1.1 server on `TcpListener` bound to `127.0.0.1` (port 47800 by default). It is deliberately not `HttpListener`, which needs URL ACLs. A second `WHDM.exe <url>` finds the running copy through it: it posts `/show` and exits, and the running WHDM comes to the front with the add window open. Requests must carry an `X-WDM` header and come from no origin or an extension origin, so web pages cannot use it.
 
 ## Window and look
 

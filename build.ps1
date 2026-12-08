@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-  Publish WHDM (WarHead Download Manager) as a self-contained Windows build into dist/<rid>,
-  and pack the Firefox extension into dist/whdm-firefox.xpi.
+  Publish WHDM (WarHead Download Manager) as a self-contained Windows build into dist/<rid>.
+  -WithExtension also bundles the Firefox extension (not released yet) and packs dist/whdm-firefox.xpi.
 
 .EXAMPLE
   .\build.ps1
@@ -9,7 +9,8 @@
 #>
 param(
   [string]$Rid    = "win-x64",
-  [string]$Config = "Release"
+  [string]$Config = "Release",
+  [switch]$WithExtension
 )
 
 $ErrorActionPreference = "Stop"
@@ -38,23 +39,25 @@ foreach ($required in @("WHDM.exe", "WHDM.dll", "WHDM.pri", "Assets\WHDM.ico")) 
 }
 if (-not (Get-ChildItem $pubDir -Recurse -Filter *.xbf)) { throw "Publish is missing the compiled XAML (*.xbf)." }
 
-# Firefox extension: an unpacked copy next to the exe (the app's "Open extension folder" finds it),
-# plus an .xpi, which must use forward-slash paths inside the zip.
-$ext = Join-Path $PSScriptRoot "extension\firefox"
-Copy-Item $ext (Join-Path $pubDir "extension") -Recurse
-Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-$xpi = Join-Path $PSScriptRoot "dist\whdm-firefox.xpi"
-if (Test-Path $xpi) { Remove-Item $xpi -Force }
-$zip = [System.IO.Compression.ZipFile]::Open($xpi, 'Create')
-try {
-    Get-ChildItem $ext -Recurse -File | ForEach-Object {
-        $name = $_.FullName.Substring($ext.Length + 1).Replace('\', '/')
-        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $name)
-    }
-} finally { $zip.Dispose() }
+# Firefox extension: not released yet, so it is bundled only on request. With -WithExtension an unpacked
+# copy goes next to the exe and an .xpi (forward-slash paths inside the zip) into dist/.
+if ($WithExtension) {
+    $ext = Join-Path $PSScriptRoot "extension\firefox"
+    Copy-Item $ext (Join-Path $pubDir "extension") -Recurse
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $xpi = Join-Path $PSScriptRoot "dist\whdm-firefox.xpi"
+    if (Test-Path $xpi) { Remove-Item $xpi -Force }
+    $zip = [System.IO.Compression.ZipFile]::Open($xpi, 'Create')
+    try {
+        Get-ChildItem $ext -Recurse -File | ForEach-Object {
+            $name = $_.FullName.Substring($ext.Length + 1).Replace('\', '/')
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $name)
+        }
+    } finally { $zip.Dispose() }
+}
 
 $files = Get-ChildItem $pubDir -Recurse -File
 Write-Host "`nDone." -ForegroundColor Green
 Write-Host "  App:       $pubDir\WHDM.exe"
 Write-Host ("  Payload:   {0} files, {1} MB" -f $files.Count, [math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1))
-Write-Host "  Extension: $xpi"
+if ($WithExtension) { Write-Host "  Extension: $xpi" }

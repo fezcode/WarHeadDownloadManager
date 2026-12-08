@@ -9,7 +9,7 @@ WHDM downloads from video and music sites through [yt-dlp](https://github.com/yt
 - **Sites:** YouTube (videos, Shorts, playlists, channels), Dailymotion, Vimeo, X, TikTok, Instagram, Facebook, SoundCloud, Bandcamp, Twitch, Reddit, Bilibili and the rest of the [sites yt-dlp supports](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md).
 - **Embedded players:** any page with a player that yt-dlp's generic extractor can read.
 - **Streams:** HLS (`.m3u8`) and DASH (`.mpd`) links.
-- **Pages yt-dlp cannot read:** if the Firefox extension saw a stream on the page, WHDM falls back to that stream.
+- **Pages yt-dlp cannot read:** saved as a file instead, so nothing is lost.
 
 ## Video
 
@@ -75,10 +75,7 @@ For streams, WHDM asks yt-dlp to fetch that many fragments in parallel (*Connect
 
 ## Videos that need you to be signed in
 
-Age-restricted, members-only and private-but-shared videos need your browser's session.
-
-1. Downloads sent from the Firefox extension already include the site's cookies for that page. Nothing else is needed in most cases.
-2. Otherwise, set **Settings → Video & audio → Read cookies from** to the browser you are signed in with. yt-dlp reads its cookies directly.
+Age-restricted, members-only and private-but-shared videos need your browser's session. Set **Settings → Video & audio → Read cookies from** to the browser you are signed in with, and yt-dlp reads its cookies directly.
 
 Chromium browsers lock their cookie database while running. If reading fails, close the browser, or use Firefox.
 

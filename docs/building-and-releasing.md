@@ -15,19 +15,17 @@ NuGet restores only from nuget.org (`nuget.config` clears machine-wide sources),
 | Command | Result |
 |---|---|
 | `dotnet run --project src/WHDM` | Debug build, run |
-| `.\build.ps1` | Self-contained Release publish in `dist\win-x64`, plus `dist\whdm-firefox.xpi` |
+| `.\build.ps1` | Self-contained Release publish in `dist\win-x64` |
 | `.\build-installer.ps1` | `build.ps1`, version check, then `dist\installer\WHDM-Setup-<version>.exe` |
 
 `build.ps1`:
 1. Stops a WHDM running from this repository.
 2. Publishes self-contained, carrying the .NET and Windows App SDK runtimes. WinUI 3 cannot be single-file, so the whole folder ships.
 3. Fails if `WHDM.exe`, `WHDM.dll`, `WHDM.pri`, the icon or the compiled XAML (`*.xbf`) is missing.
-4. Copies the extension to `dist\win-x64\extension`.
-5. Packs `dist\whdm-firefox.xpi` with forward-slash paths. Firefox rejects the backslash paths that `Compress-Archive` writes.
 
 ## Versions
 
-`src/WHDM/WHDM.csproj` `<Version>` is the source of truth. The About dialog and the bridge's `/ping` read the version from the assembly. `version.ps1` keeps the other copies in step: the `forge.toml` app version, its wizard strings and registry value, and the extension's `manifest.json`.
+`src/WHDM/WHDM.csproj` `<Version>` is the source of truth. The About dialog and the bridge's `/ping` read the version from the assembly. `version.ps1` keeps the other copies in step: the `forge.toml` app version, its wizard strings and registry value.
 
 ```powershell
 .\version.ps1                  # report every location and whether they agree
@@ -61,16 +59,15 @@ A release happens only when it is explicitly asked for. Stop at the first failur
 
 1. **Version.** `.\version.ps1 -Bump patch` (or `-Set x.y.z`), then `.\version.ps1` to confirm.
 2. **Installer.** `.\build-installer.ps1`. Install `dist\installer\WHDM-Setup-x.y.z.exe` and try a file download and a video download.
-3. **Extension asset.** `Copy-Item dist\whdm-firefox.xpi dist\installer\whdm-firefox-x.y.z.xpi`
-4. **Commit.** Commit the version change. Never commit `dist`.
-5. **Push.** `git push origin main`. Check `git remote -v` first, and never force-push.
-6. **Tag.** `git tag vx.y.z` on that commit, then `git push origin vx.y.z`.
-7. **Release.**
+3. **Commit.** Commit the version change. Never commit `dist`.
+4. **Push.** `git push origin main`. Check `git remote -v` first, and never force-push.
+5. **Tag.** `git tag vx.y.z` on that commit, then `git push origin vx.y.z`.
+6. **Release.**
 
    ```powershell
-   gh release create vx.y.z dist\installer\WHDM-Setup-x.y.z.exe dist\installer\whdm-firefox-x.y.z.xpi `
+   gh release create vx.y.z dist\installer\WHDM-Setup-x.y.z.exe `
      --title "WHDM vx.y.z" --notes-file notes.md
    ```
 
-   Notes start with `## What's new`, followed by `### <feature>` sections and an `## Install` section naming both assets.
-8. **Verify.** Check that both assets are listed on the release page.
+   Notes start with `## What's new`, followed by `### <feature>` sections and an `## Install` section.
+7. **Verify.** Check that the Setup asset is listed on the release page.
