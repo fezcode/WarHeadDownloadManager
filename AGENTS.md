@@ -2,10 +2,8 @@
 
 WHDM (WarHead Download Manager) is a WinUI 3 app (C# / .NET 10 / Windows App SDK 1.8),
 published unpackaged and self-contained for `win-x64`. The installer is built with Forge (sibling
-`../Forge`). A plain-JavaScript Firefox extension lives in `extension/firefox`; it is published on
-addons.mozilla.org (AMO) with `publish-extension.ps1`. Until its AMO listing is approved, its UI in the
-app stays hidden (status-bar dot, Tools menu item, browser settings), the docs do not mention it, and
-`build.ps1` bundles it only with `-WithExtension`. Unhide them in the WHDM release that follows approval.
+`../Forge`). WHDM for Firefox, a plain-JavaScript extension in `extension/firefox`, is published on
+addons.mozilla.org (AMO) with `publish-extension.ps1`; the app links to its listing.
 
 ## Ground rules
 
@@ -63,10 +61,7 @@ Only an explicit request to release triggers this. Stop and report any failure.
   version). It needs the user's AMO API keys (AMO_JWT_ISSUER / AMO_JWT_SECRET, or a hidden prompt):
   the user enters them; never ask for them in chat or store them.
 - The add-on id `whdm@fezcode.local` and the AMO slug `warhead-download-manager` are permanent.
-- Status: 1.1.0 submitted to AMO on 2026-12-12, awaiting Mozilla's review. The go-live changes (app
-  Firefox UI, links to the listing, user docs) wait on the `firefox-extension-live` branch: after
-  approval, merge it and release WHDM through the RELEASE workflow. `extension/listing/README.md`
-  records the listing and the answers used in the submission form.
+- `extension/listing/README.md` records the listing and the answers used in the submission form.
 
 ## Build maintenance
 

@@ -5,8 +5,8 @@
 <h1 align="center">WarHead Download Manager</h1>
 
 <p align="center">
-  Multi-connection downloads that resume where they stopped,<br>
-  video and music from 1800+ sites, and MP3 in one click.
+  Multi-connection downloads that resume where they stopped, video and music from 1800+ sites,<br>
+  MP3 in one click, and WHDM for Firefox to send it all from the browser.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
   &nbsp;&middot;&nbsp;
   <a href="docs/user-guide.md">User guide</a>
   &nbsp;&middot;&nbsp;
-  <a href="docs/video-and-audio.md">Video and audio</a>
+  <a href="https://addons.mozilla.org/firefox/addon/warhead-download-manager/">WHDM for Firefox</a>
 </p>
 
 <br>
@@ -65,21 +65,35 @@
 | **Extras** | Cover art, title and artist tags, chapters, embedded or separate subtitles, SponsorBlock, start-to-end clipping, thumbnail images. |
 | **Organizing** | Files sort into Video, Music, Documents, Compressed, Programs, Images and Other folders. The sidebar filters by status and type, and search narrows the list. |
 | **Desktop** | Clipboard watching, drag and drop of links, a tray icon with notifications, a batch window for many links at once, and a single instance that receives links from the command line. |
+| **Firefox** | WHDM for Firefox takes over browser downloads, puts a Download video / MP3 bar on video and audio players, lists the media a page plays and adds right-click actions. |
 | **Look** | Olive-drab surfaces with one signal color you choose, dark or light theme, adjustable glass. |
 
 ## Install
 
 1. Download `WHDM-Setup-<version>.exe` from the [latest release](https://github.com/fezcode/WarHeadDownloadManager/releases/latest) and run it. It installs for your user only, so it needs no administrator rights.
 2. Start WHDM. On the first start it sets up yt-dlp and ffmpeg in the background. The status bar shows them turning green.
-3. Paste a link with **Ctrl+V**, drop one on the window, or copy one while WHDM runs.
+3. Add [WHDM for Firefox](https://addons.mozilla.org/firefox/addon/warhead-download-manager/), or paste a link with **Ctrl+V**, drop one on the window, or copy one while WHDM runs.
 
 Requirements: Windows 10 version 1809 or later, or Windows 11, on x64. The installer brings its own .NET and Windows App SDK runtimes.
+
+## WHDM for Firefox
+
+![The Download bar on a music player: Download audio and MP3](extension/listing/screenshots/2-music-bar.png)
+
+[WHDM for Firefox](https://addons.mozilla.org/firefox/addon/warhead-download-manager/) sends downloads, video and music from Firefox to WHDM.
+
+- **Download bar:** hover a video or an audio player for **Download video** or **Download audio**, and **MP3**.
+- **Takeover:** Firefox downloads of the file types you choose go to WHDM. When WHDM isn't running, Firefox keeps them as usual.
+- **Popup:** lists the video, music and streams the page plays, one click each.
+- **Right-click actions:** links, media, a page's audio as MP3, every link on a page.
+
+Everything stays on your computer: the extension talks only to WHDM at 127.0.0.1. See the [extension guide](docs/firefox-extension.md).
 
 ## Settings
 
 ![Settings, Appearance section: theme, app color swatches, glass transparency](docs/images/settings.png)
 
-Settings cover appearance, download behavior, video and audio defaults, and desktop behavior. See the [settings reference](docs/user-guide.md#settings).
+Settings cover appearance, download behavior, video and audio defaults, and desktop and Firefox behavior. See the [settings reference](docs/user-guide.md#settings).
 
 ## Documentation
 
@@ -87,10 +101,11 @@ Settings cover appearance, download behavior, video and audio defaults, and desk
 |---|---|
 | [User guide](docs/user-guide.md) | The main window, adding downloads, the queue, shortcuts, tray and clipboard, every setting |
 | [Video and audio](docs/video-and-audio.md) | Modes and options, how they map to yt-dlp and ffmpeg, playlists, clips, sign-in-only videos |
+| [WHDM for Firefox](docs/firefox-extension.md) | Installing, every feature, options, privacy, and the local protocol between extension and app |
 | [yt-dlp and ffmpeg](docs/tools.md) | How WHDM finds, installs and updates them, and how to use your own copies |
 | [Architecture](docs/architecture.md) | How the downloader, the queue and the media pipeline work |
 | [Building and releasing](docs/building-and-releasing.md) | Building from source, versioning, the Forge installer and the release checklist |
-| [Troubleshooting](docs/troubleshooting.md) | Sites that stop working, failed downloads, slow downloads |
+| [Troubleshooting](docs/troubleshooting.md) | Sites that stop working, failed downloads, the extension not connecting |
 
 ## Build from source
 

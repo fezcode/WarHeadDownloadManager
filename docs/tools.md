@@ -39,6 +39,7 @@ With the setting off, WHDM still finds existing copies and offers to install a m
 |---|---|---|
 | yt-dlp | Green: found. Red: missing. | Missing: installs it. Present: updates it now. |
 | ffmpeg | Green: found. Red: missing. | Missing: installs it. Present: shows the path in use. |
+| Firefox | Green: ready for WHDM for Firefox. Red: the port is taken. | Shows the extension and opens its Firefox Add-ons page |
 
 The same actions are under **More → Tools**: Install yt-dlp, Update yt-dlp, Install ffmpeg, Open data folder.
 

@@ -71,3 +71,11 @@ A release happens only when it is explicitly asked for. Stop at the first failur
 
    Notes start with `## What's new`, followed by `### <feature>` sections and an `## Install` section.
 7. **Verify.** Check that the Setup asset is listed on the release page.
+
+## WHDM for Firefox
+
+The extension ships through Mozilla's add-on store, not the installer. Bump with `.\version.ps1` (it keeps
+the extension's version in step), test it in real Firefox as described in [AGENTS.md](../AGENTS.md), then
+run `.\publish-extension.ps1 -ReleaseNotes "..."` with your AMO API keys. Mozilla reviews each version
+before it goes out. The store text and screenshots live in [`extension/listing`](../extension/listing).
+

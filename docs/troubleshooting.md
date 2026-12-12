@@ -40,6 +40,12 @@ Network errors are retried automatically (*Retries* per connection, with growing
 - Some servers throttle each connection. More connections (up to 32) help. Others throttle by address, and more connections do not.
 - A download whose server does not allow ranged requests uses a single connection. The add window says so ("single connection, no resume").
 
+## WHDM for Firefox says WHDM is not running
+
+- WHDM must be running. It can sit in the tray.
+- The **Firefox** dot in WHDM's status bar must be green. Red means another program uses the port: choose another in **Settings → Desktop → Firefox extension port**, and the same one in the extension's options.
+- Only the extension's requests are accepted. A web page cannot talk to WHDM, by design. See [how it talks to WHDM](firefox-extension.md#how-it-talks-to-whdm).
+
 ## The add window pops up when I copy links
 
 That is clipboard watching. Turn it off in **Settings → Desktop → Watch the clipboard for download links**.

@@ -67,7 +67,7 @@ Servers without range support get a single streamed connection, which restarts f
 
 ## Single instance
 
-`BrowserBridge` is a small HTTP/1.1 server on `TcpListener` bound to `127.0.0.1` (port 47800 by default). It is deliberately not `HttpListener`, which needs URL ACLs. A second `WHDM.exe <url>` finds the running copy through it: it posts `/show` and exits, and the running WHDM comes to the front with the add window open. Requests must carry an `X-WDM` header and come from no origin or an extension origin, so web pages cannot use it.
+`BrowserBridge` is a small HTTP/1.1 server on `TcpListener` bound to `127.0.0.1` (port 47800 by default). It is deliberately not `HttpListener`, which needs URL ACLs. A second `WHDM.exe <url>` finds the running copy through it: it posts `/show` and exits, and the running WHDM comes to the front with the add window open. Requests must carry an `X-WDM` header and come from no origin or an extension origin, so web pages cannot use it. [WHDM for Firefox](firefox-extension.md#how-it-talks-to-whdm) uses the same endpoint to add downloads.
 
 ## Window and look
 

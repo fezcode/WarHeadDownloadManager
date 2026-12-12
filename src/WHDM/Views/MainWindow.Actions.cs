@@ -196,19 +196,19 @@ public sealed partial class MainWindow
             "Videos and music from YouTube, Dailymotion and 1800+ other sites come through yt-dlp and ffmpeg.\n\n" +
             $"Settings: {Store.DataDir}\nDownloads: {_mgr.Settings.DownloadFolder}");
 
+    /// <summary>WHDM for Firefox on Mozilla's add-on store.</summary>
+    const string FirefoxAddonUrl = "https://addons.mozilla.org/firefox/addon/warhead-download-manager/";
+
     async void ExtensionClick(object sender, RoutedEventArgs e)
     {
-        var dir = new[]
-        {
-            Path.Combine(AppContext.BaseDirectory, "extension"),
-            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "..", "extension", "firefox")),
-        }.FirstOrDefault(Directory.Exists);
-        var r = await WindowChrome.Message(Root.XamlRoot, "Firefox extension",
-            (_bridge.Running ? $"WHDM is listening for the extension on port {_bridge.Port}.\n\n" : $"Browser integration is off: {_bridge.LastError}\n\n") +
-            "To add the extension:\n1. Open about:debugging#/runtime/this-firefox\n2. Click \"Load Temporary Add-on…\"\n3. Pick manifest.json in the extension folder.\n\n" +
-            "For a permanent install, sign the .xpi on addons.mozilla.org (unlisted), or use Firefox Developer Edition with xpinstall.signatures.required set to false.",
-            "Close", dir != null ? "Open extension folder" : null);
-        if (r == ContentDialogResult.Primary && dir != null) Util.ShowInFolder(dir);
+        var status = _bridge.Running
+            ? $"WHDM is ready for it, listening on port {_bridge.Port}."
+            : $"Browser integration is off right now: {_bridge.LastError} Choose another port in Settings, Desktop.";
+        var r = await WindowChrome.Message(Root.XamlRoot, "WHDM for Firefox",
+            "Send Firefox downloads, links, videos and music to WHDM: a Download bar on video and audio players, " +
+            "MP3 in one click, and every Firefox download of the file types you choose.\n\n" + status,
+            "Close", "Get it from Firefox Add-ons");
+        if (r == ContentDialogResult.Primary) await Windows.System.Launcher.LaunchUriAsync(new Uri(FirefoxAddonUrl));
     }
 
     // ───────────────────────────── Tools ─────────────────────────────
