@@ -1,11 +1,14 @@
 {
   "manifest_version": 2,
   "name": "WHDM – WarHead Download Manager",
-  "version": "1.0.1",
-  "description": "Send downloads, links and videos (YouTube, Dailymotion, any page or stream) to WarHead Download Manager.",
+  "short_name": "WHDM",
+  "version": "1.1.0",
+  "description": "Send downloads, links, videos and music from Firefox to WarHead Download Manager, the free Windows download manager.",
+  "homepage_url": "https://github.com/fezcode/WarHeadDownloadManager",
   "icons": {
-    "48": "icons/icon.svg",
-    "96": "icons/icon.svg"
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
   },
   "permissions": [
     "<all_urls>",
@@ -23,12 +26,12 @@
   },
   "browser_action": {
     "default_icon": "icons/icon.svg",
-    "default_title": "WarHead Download Manager",
+    "default_title": "WHDM",
     "default_popup": "popup.html"
   },
   "options_ui": {
     "page": "options.html",
-    "browser_style": false
+    "open_in_tab": true
   },
   "content_scripts": [
     {
@@ -41,13 +44,16 @@
   "commands": {
     "download-page-video": {
       "suggested_key": { "default": "Alt+Shift+D" },
-      "description": "Download the video on the current page"
+      "description": "Download the video or song on the current page"
     }
   },
   "browser_specific_settings": {
     "gecko": {
       "id": "whdm@fezcode.local",
-      "strict_min_version": "109.0"
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   }
 }

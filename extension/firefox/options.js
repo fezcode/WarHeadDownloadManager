@@ -14,16 +14,15 @@ const DEFAULTS = {
 };
 const $ = (id) => document.getElementById(id);
 
-browser.storage.local.get(DEFAULTS).then((s) => {
-  $("port").value = s.port;
-  $("intercept").checked = s.intercept;
-  $("extensions").value = s.extensions;
-  $("minSizeKB").value = s.minSizeKB;
-  $("sniffMedia").checked = s.sniffMedia;
-  $("overlay").checked = s.overlay;
-});
+let savedTimer;
+function showSaved() {
+  $("saved").hidden = false;
+  clearTimeout(savedTimer);
+  savedTimer = setTimeout(() => ($("saved").hidden = true), 1500);
+}
 
-$("save").addEventListener("click", async () => {
+// Every change saves on the spot; out-of-range numbers fall back to the defaults.
+async function save() {
   const port = parseInt($("port").value, 10);
   await browser.storage.local.set({
     port: port >= 1024 && port <= 65535 ? port : DEFAULTS.port,
@@ -33,6 +32,15 @@ $("save").addEventListener("click", async () => {
     sniffMedia: $("sniffMedia").checked,
     overlay: $("overlay").checked,
   });
-  $("saved").textContent = "Saved.";
-  setTimeout(() => ($("saved").textContent = ""), 2000);
+  showSaved();
+}
+
+browser.storage.local.get(DEFAULTS).then((s) => {
+  $("port").value = s.port;
+  $("intercept").checked = s.intercept;
+  $("extensions").value = s.extensions;
+  $("minSizeKB").value = s.minSizeKB;
+  $("sniffMedia").checked = s.sniffMedia;
+  $("overlay").checked = s.overlay;
+  for (const id of ["port", "intercept", "extensions", "minSizeKB", "sniffMedia", "overlay"]) $(id).addEventListener("change", save);
 });

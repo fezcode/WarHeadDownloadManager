@@ -104,7 +104,7 @@ function notifyNotRunning() {
   lastWarn = Date.now();
   browser.notifications.create({
     type: "basic",
-    iconUrl: "icons/icon.svg",
+    iconUrl: "icons/icon-96.png",
     title: "WarHead Download Manager",
     message: `The app is not running (or not listening on port ${settings.port}). Start WHDM.exe and try again.`,
   });
@@ -165,7 +165,7 @@ const media = new Map();
 
 const MEDIA_EXT = /\.(mp4|m4v|webm|mkv|mov|flv|avi|mp3|m4a|aac|ogg|oga|opus|flac|wav)(?:$|[?#])/i;
 const MANIFEST_EXT = /\.(m3u8|mpd|f4m)(?:$|[?#])/i;
-const SEGMENT = /\.(ts|m4s|aac|vtt|webvtt|srt|key|init)(?:$|[?#])|[?&](range|bytestart)=|\/seg-\d|\/segment|\/chunk|\/frag/i;
+const SEGMENT = /\.(ts|m4s|vtt|webvtt|srt|key|init)(?:$|[?#])|[?&](range|bytestart)=|\/seg-\d|\/segment|\/chunk|\/frag/i;
 // Sites whose raw streams are pieces of adaptive playback; the page URL (via yt-dlp) is what works there.
 const PAGE_ONLY_HOSTS = /(^|\.)(googlevideo\.com|youtube\.com|ytimg\.com|dmcdn\.net|fbcdn\.net|cdninstagram\.com|twimg\.com|tiktokcdn\.com|ttwstatic\.com)$/i;
 
@@ -205,19 +205,27 @@ function classify(details) {
   return { url, kind: type.startsWith("audio/") ? "audio" : "video", type, size: length };
 }
 
+function remember(tabId, found) {
+  let list = media.get(tabId);
+  if (!list) media.set(tabId, (list = new Map()));
+  const known = list.get(found.url);
+  if (known) {
+    // A size from the network beats the unknown size a player report carries.
+    if (!known.size && found.size) known.size = found.size;
+    return;
+  }
+  // Keep the list short: cap at 50 entries, dropping the oldest.
+  if (list.size >= 50) list.delete(list.keys().next().value);
+  list.set(found.url, { ...found, time: Date.now() });
+  updateBadge(tabId);
+}
+
 browser.webRequest.onHeadersReceived.addListener(
   (details) => {
     if (!settings.sniffMedia || details.tabId < 0) return;
     if (details.statusCode >= 400) return;
     const found = classify(details);
-    if (!found) return;
-    let list = media.get(details.tabId);
-    if (!list) media.set(details.tabId, (list = new Map()));
-    if (list.has(found.url)) return;
-    // Keep the list short: master playlists first, cap at 50 entries.
-    if (list.size >= 50) list.delete(list.keys().next().value);
-    list.set(found.url, { ...found, time: Date.now() });
-    updateBadge(details.tabId);
+    if (found) remember(details.tabId, found);
   },
   { urls: ["<all_urls>"], types: ["media", "xmlhttprequest", "object", "other"] },
   ["responseHeaders"]
@@ -226,7 +234,8 @@ browser.webRequest.onHeadersReceived.addListener(
 function updateBadge(tabId) {
   const n = media.get(tabId)?.size || 0;
   browser.browserAction.setBadgeText({ tabId, text: n ? String(n) : "" });
-  browser.browserAction.setBadgeBackgroundColor({ tabId, color: "#c42b1c" });
+  browser.browserAction.setBadgeBackgroundColor({ tabId, color: "#F2C230" });
+  browser.browserAction.setBadgeTextColor({ tabId, color: "#1A1A12" });
 }
 
 browser.tabs.onUpdated.addListener((tabId, info) => {
@@ -241,8 +250,10 @@ browser.tabs.onRemoved.addListener((tabId) => media.delete(tabId));
 // ───────────────────────────── Actions ─────────────────────────────
 
 async function downloadPageVideo(tab, hint, audioFormat) {
-  const sniffed = [...(media.get(tab.id)?.values() || [])];
-  const stream = sniffed.find((m) => m.kind === "stream") || sniffed.find((m) => m.kind === "video");
+  // Fallback for pages yt-dlp cannot read: the media the page played. For audio, music comes first.
+  const sniffed = [...(media.get(tab.id)?.values() || [])].sort((a, b) => b.time - a.time);
+  const order = audioFormat ? ["audio", "stream", "video"] : ["stream", "video", "audio"];
+  const stream = order.map((k) => sniffed.find((m) => m.kind === k)).find(Boolean);
   return sendToApp({
     url: tab.url,
     referer: tab.url,
@@ -254,19 +265,7 @@ async function downloadPageVideo(tab, hint, audioFormat) {
 }
 
 async function collectLinks(tabId) {
-  const results = await browser.tabs.executeScript(tabId, {
-    allFrames: true,
-    code: `(() => {
-      const out = [];
-      const add = (url, name, kind) => { if (/^https?:/i.test(url || "")) out.push({ url, filename: name || undefined, kind }); };
-      for (const a of document.querySelectorAll("a[href]")) {
-        const name = a.getAttribute("download") || undefined;
-        add(a.href, name);
-      }
-      for (const m of document.querySelectorAll("video, audio, video source, audio source")) add(m.currentSrc || m.src, undefined);
-      out;
-    })()`,
-  });
+  const results = await browser.tabs.executeScript(tabId, { allFrames: true, file: "/collect-links.js" });
   return results.flat().filter(Boolean);
 }
 
@@ -285,7 +284,7 @@ async function downloadAllLinks(tab) {
 // ───────────────────────────── Context menus ─────────────────────────────
 
 browser.contextMenus.create({ id: "wdm-link", title: "Download with WHDM", contexts: ["link"] });
-browser.contextMenus.create({ id: "wdm-media", title: "Download this media with WHDM", contexts: ["video", "audio"] });
+browser.contextMenus.create({ id: "wdm-media", title: "Download this video or song with WHDM", contexts: ["video", "audio"] });
 browser.contextMenus.create({ id: "wdm-image", title: "Download image with WHDM", contexts: ["image"] });
 browser.contextMenus.create({ id: "wdm-page-video", title: "Download video from this page", contexts: ["page", "frame", "video"] });
 browser.contextMenus.create({ id: "wdm-page-audio", title: "Download audio (MP3) from this page", contexts: ["page", "frame", "video", "audio"] });
@@ -298,11 +297,12 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
     case "wdm-link":
       return sendToApp({ url: info.linkUrl, referer: info.pageUrl, filename: info.linkText && /\.\w{2,5}$/.test(info.linkText) ? info.linkText : undefined });
     case "wdm-media": {
-      // blob:/MSE players have no direct file: let yt-dlp read the page instead.
+      // blob:/MSE players have no direct file: let yt-dlp read the page instead. An <audio> keeps its format.
       const src = info.srcUrl || "";
+      const audioFormat = info.mediaType === "audio" ? "original" : undefined;
       if (/^https?:/i.test(src) && !MANIFEST_EXT.test(src))
-        return sendToApp({ url: info.frameUrl || info.pageUrl, referer: info.pageUrl, kind: "media", title: tab.title, mediaHint: src });
-      return downloadPageVideo({ ...tab, url: info.frameUrl || info.pageUrl }, MANIFEST_EXT.test(src) ? src : undefined);
+        return sendToApp({ url: info.frameUrl || info.pageUrl, referer: info.pageUrl, kind: "media", title: tab.title, mediaHint: src, audioFormat });
+      return downloadPageVideo({ ...tab, url: info.frameUrl || info.pageUrl }, MANIFEST_EXT.test(src) ? src : undefined, audioFormat);
     }
     case "wdm-image":
       return sendToApp({ url: info.srcUrl, referer: info.pageUrl, kind: "file" });
@@ -315,16 +315,7 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
     case "wdm-all":
       return downloadAllLinks(tab);
     case "wdm-selection": {
-      const results = await browser.tabs.executeScript(tab.id, {
-        allFrames: true,
-        code: `(() => {
-          const sel = getSelection(); if (!sel || sel.rangeCount === 0) return [];
-          const frag = sel.getRangeAt(0).cloneContents();
-          const links = [...frag.querySelectorAll("a[href]")].map(a => ({ url: new URL(a.getAttribute("href"), location.href).href }));
-          const text = sel.toString().match(/https?:\\/\\/[^\\s"'<>]+/g) || [];
-          return links.concat(text.map(url => ({ url })));
-        })()`,
-      });
+      const results = await browser.tabs.executeScript(tab.id, { allFrames: true, file: "/collect-selection.js" });
       return sendManyToApp(results.flat(), tab.url);
     }
   }
@@ -357,10 +348,21 @@ browser.runtime.onMessage.addListener(async (msg, sender) => {
       return sendToApp({ url: pageUrl, referer: tab.url, kind: "media", title: tab.title, mediaHint: msg.src, audioFormat: msg.audioFormat });
     }
     case "downloadUrl":
-      return sendToApp({ url: msg.url, referer: msg.referer, kind: msg.kind || "auto", title: msg.title });
+      return sendToApp({ url: msg.url, referer: msg.referer, kind: msg.kind || "auto", title: msg.title, audioFormat: msg.audioFormat });
     case "allLinks":
       return downloadAllLinks(msg.tab);
     case "overlayEnabled":
       return settings.overlay;
+    case "pageMedia": {
+      // A player on the page loaded this source. Covers media Firefox replays from its cache,
+      // which never reaches webRequest.
+      if (!settings.sniffMedia || !sender.tab || !/^https?:/i.test(msg.url || "")) return;
+      let host = "";
+      try { host = new URL(msg.url).hostname; } catch { return; }
+      if (PAGE_ONLY_HOSTS.test(host)) return;
+      const kind = MANIFEST_EXT.test(msg.url) ? "stream" : msg.kind === "audio" ? "audio" : "video";
+      remember(sender.tab.id, { url: msg.url, kind, type: kind, size: 0 });
+      return;
+    }
   }
 });

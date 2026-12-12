@@ -1,0 +1,14 @@
+WHDM for Firefox is the companion to WarHead Download Manager (WHDM), an open-source Windows download manager: https://github.com/fezcode/WarHeadDownloadManager. The extension source is plain, unminified JavaScript with no build step; this package is that source as-is (extension/firefox in the repository).
+
+Without the desktop app, every action reports that WHDM is not running, and Firefox keeps its downloads. To test the full flow, install WHDM from the GitHub releases.
+
+All communication goes to the local app only, at http://127.0.0.1:47800 (configurable): GET /ping, POST /add with the download address, referrer, the site's cookies for that address and the user agent. Nothing leaves the computer, hence data_collection_permissions "none".
+
+Permissions:
+- <all_urls>, webRequest: read response headers to list the video, audio and HLS/DASH streams a page loads; reach the local app.
+- downloads: hand Firefox downloads of the chosen file types to WHDM (cancelled in Firefox only after WHDM accepts them).
+- cookies: send the site's cookies along, so downloads behind a login work in WHDM as they do in Firefox.
+- tabs: the current page's address and title for "download from this page".
+- contextMenus, notifications, storage: right-click actions, a notice when WHDM is not running, and the options.
+- Content script: draws the Download bar on video and audio players (closed shadow root, DOM APIs only) and reports the player's source address to the background script.
+- tabs.executeScript runs only the packaged files collect-links.js and collect-selection.js, when the user chooses "Download all links" or "Download selected links".

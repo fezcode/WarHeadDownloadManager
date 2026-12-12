@@ -336,20 +336,24 @@ public sealed partial class AddDownloadWindow : Window
                 }
                 catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
-                    // Page not supported: fall back to a stream the browser saw, or the file itself.
+                    // Page not supported: fall back to the media the browser saw playing. yt-dlp reads
+                    // streams and plain audio/video files alike, so audio can still become an MP3;
+                    // only if that fails is the file saved as it is.
                     if (Util.IsHttpUrl(_req.MediaHint) && _req.MediaHint != url)
                     {
+                        var hint = _req.MediaHint!;
                         try
                         {
-                            var hint = _req.MediaHint!;
-                            if (Util.IsStreamManifest(hint))
-                            {
-                                _mediaInfo = await _mgr.Media.ProbeAsync(ContextItem(hint), false, ct);
-                                ShowMedia(hint);
-                                return;
-                            }
+                            SetBusy(true, "Trying the media the page played", hint);
+                            _mediaInfo = await _mgr.Media.ProbeAsync(ContextItem(hint), false, ct);
+                            ShowMedia(hint);
+                            return;
+                        }
+                        catch when (!ct.IsCancellationRequested) { /* not readable by yt-dlp */ }
+                        try
+                        {
                             _httpProbe = await HttpDownloader.ProbeAsync(ContextItem(hint), _mgr.Settings.UserAgent, ct);
-                            ShowFile(hint, "Downloading the stream the page played");
+                            ShowFile(hint, "Downloading the media the page played");
                             return;
                         }
                         catch when (!ct.IsCancellationRequested) { /* fall through */ }
@@ -428,6 +432,17 @@ public sealed partial class AddDownloadWindow : Window
         }
         QualityBox.SelectedItem = keep;
         _filling = false;
+
+        // Music: a source with only audio formats (SoundCloud, Bandcamp, an <audio> player, an .mp3)
+        // opens in Audio mode, in the default audio format, or MP3.
+        if (_req.AudioFormat == null && !info.IsPlaylist && info.Formats.Count > 0 && info.Formats.All(f => f.ExtraArgs.Contains("-x")))
+        {
+            var preferred = MediaChoice.FromDefault(_mgr.Settings.DefaultMediaQuality);
+            _filling = true;
+            AudioFormatBox.SelectedItem = preferred.Audio ? preferred.AudioFormat : "MP3";
+            SetMode(true);
+            _filling = false;
+        }
 
         bool playlist = info.IsPlaylist || LooksLikePlaylist(url);
         if (info.IsPlaylist) { _playlistInfo = info; PlaylistBox.IsChecked = true; }

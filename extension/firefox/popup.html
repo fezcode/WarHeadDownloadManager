@@ -6,29 +6,31 @@
 </head>
 <body>
   <header>
-    <img src="icons/icon.svg" alt="">
+    <img src="icons/icon.svg" width="20" height="20" alt="">
     <h1>WHDM</h1>
-    <span id="status" class="status">checking…</span>
+    <span id="status" class="status">Checking</span>
   </header>
-  <section>
+
+  <section class="actions">
     <button id="pageVideo" class="primary">
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="#fff"><path d="M6.4 1h3.2v6h3L8 11.6 3.4 7h3zM2 13h12v2H2z"/></svg>
-      Download video / audio from this page
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.4 1h3.2v6h3L8 11.6 3.4 7h3zM2 13h12v2H2z"/></svg>
+      <span>Download from this page</span>
     </button>
     <div class="row">
       <button id="pageAudio" class="secondary">Audio only (MP3)</button>
-      <button id="allLinks" class="secondary">All links…</button>
-      <button id="pageUrl" class="secondary">Page address</button>
+      <button id="allLinks" class="secondary">All links on the page</button>
     </div>
-    <div id="toast" class="toast"></div>
+    <p id="toast" class="toast" role="status" hidden></p>
   </section>
-  <section>
-    <h2>Detected media on this tab</h2>
+
+  <section class="media">
+    <h2>On this page</h2>
     <ul id="media"></ul>
   </section>
+
   <footer>
-    <label class="toggle"><input type="checkbox" id="intercept"> Take over browser downloads</label>
-    <a id="options">Options</a>
+    <label class="toggle"><input type="checkbox" id="intercept"> Take over Firefox downloads</label>
+    <button id="options" class="link">Options</button>
   </footer>
   <script src="popup.js"></script>
 </body>
