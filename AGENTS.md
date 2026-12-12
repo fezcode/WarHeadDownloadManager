@@ -62,9 +62,8 @@ Only an explicit request to release triggers this. Stop and report any failure.
   the user enters them; never ask for them in chat or store them.
 - The add-on id `whdm@fezcode.local` and the AMO slug `warhead-download-manager` are permanent.
 - `extension/listing/README.md` records the listing and the answers used in the submission form.
-- Status: 1.1.0 submitted on 2026-12-12 and awaiting Mozilla's review. The app and docs already link
-  to the listing (merged early at the user's request); those links work once it is approved. The
-  main-window and Settings screenshots predate the Firefox dot: re-shoot them with the next release.
+- Status: 1.1.0 submitted on 2026-12-12 and awaiting Mozilla's review. WHDM 1.1.0 already links to
+  the listing (merged early at the user's request); those links work once it is approved.
 
 ## Build maintenance
 
