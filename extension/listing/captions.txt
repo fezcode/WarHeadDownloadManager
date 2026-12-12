@@ -1,0 +1,4 @@
+1-video-bar.png	The Download bar on a video: download it in the quality you choose, or keep only the music as MP3.
+2-music-bar.png	On music players the bar sits just above the player: keep the original audio or make an MP3.
+3-popup.png	The toolbar popup lists the video, music and streams a page plays, each one a click away.
+4-options.png	Choose which Firefox downloads go to WHDM, and how pages are watched for video and music.

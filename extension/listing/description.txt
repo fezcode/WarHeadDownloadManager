@@ -1,16 +1,19 @@
 WHDM for Firefox connects Firefox to WarHead Download Manager, a free download manager for Windows.
 
-What it does
+**What it does**
+
 - Takes over Firefox downloads of the file types you choose. WHDM downloads them over many connections at once and resumes them after a pause, a crash or a reboot.
 - Puts a small Download bar on video and audio players. Download the video in the quality you pick, or keep just the music as an MP3.
 - Lists the video, music and streams a page plays, each with a download button and, for music and streams, MP3.
 - Adds right-click actions: download a link, a video or song, a page's audio as MP3, every link on a page, or the links in a selection.
 - Works with YouTube, SoundCloud, Bandcamp, Dailymotion and the other sites yt-dlp supports, and with ordinary pages that play video or music.
 
-Needs the WHDM app
+**Needs the WHDM app**
+
 This extension sends links to WHDM running on your computer. Get WHDM free at https://github.com/fezcode/WarHeadDownloadManager. WHDM sets up yt-dlp and ffmpeg for video and music by itself.
 
-Privacy
+**Privacy**
+
 Everything stays on your computer. When you download something, the extension sends its address, the page it came from and that site's cookies to WHDM at 127.0.0.1, and nowhere else. It collects nothing and has no analytics.
 
 Open source under the MIT license.

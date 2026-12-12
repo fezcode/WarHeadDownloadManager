@@ -63,6 +63,10 @@ Only an explicit request to release triggers this. Stop and report any failure.
   version). It needs the user's AMO API keys (AMO_JWT_ISSUER / AMO_JWT_SECRET, or a hidden prompt):
   the user enters them; never ask for them in chat or store them.
 - The add-on id `whdm@fezcode.local` and the AMO slug `warhead-download-manager` are permanent.
+- Status: 1.1.0 submitted to AMO on 2026-12-12, awaiting Mozilla's review. The go-live changes (app
+  Firefox UI, links to the listing, user docs) wait on the `firefox-extension-live` branch: after
+  approval, merge it and release WHDM through the RELEASE workflow. `extension/listing/README.md`
+  records the listing and the answers used in the submission form.
 
 ## Build maintenance
 

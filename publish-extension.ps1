@@ -57,6 +57,12 @@ $description = (Get-Content (Join-Path $listing 'description.txt') -Raw).Trim()
 $reviewNotes = (Get-Content (Join-Path $listing 'reviewer-notes.txt') -Raw).Trim()
 if (-not $ReleaseNotes) { $ReleaseNotes = "WHDM for Firefox $version." }
 $screenshots = @(Get-ChildItem (Join-Path $listing 'screenshots') -Filter *.png | Sort-Object Name)
+# captions.txt: "<file>`t<caption>" per line.
+$captions = @{}
+foreach ($line in Get-Content (Join-Path $listing 'captions.txt')) {
+    $parts = $line -split "`t", 2
+    if ($parts.Count -eq 2) { $captions[$parts[0].Trim()] = $parts[1].Trim() }
+}
 
 if ($summary.Length -gt 250) { throw "summary.txt is $($summary.Length) characters; AMO allows 250." }
 if ($DryRun) {
@@ -151,7 +157,14 @@ if (-not $existing) {
     $position = 0
     foreach ($shot in $screenshots) {
         $position++
-        try { Invoke-Amo POST "/addons/addon/$($addon.id)/previews/" -Content (New-FileContent 'image' $shot.FullName 'image/png' @{ position = "$position" }) | Out-Null; Write-Host "  screenshot $($shot.Name)" }
+        try {
+            $preview = Invoke-Amo POST "/addons/addon/$($addon.id)/previews/" -Content (New-FileContent 'image' $shot.FullName 'image/png' @{ position = "$position" })
+            # Captions can only be set once the image exists.
+            if ($captions[$shot.Name]) {
+                Invoke-Amo PATCH "/addons/addon/$($addon.id)/previews/$($preview.id)/" -Json @{ caption = @{ 'en-US' = $captions[$shot.Name] } } | Out-Null
+            }
+            Write-Host "  screenshot $($shot.Name)"
+        }
         catch { Write-Warning "Screenshot $($shot.Name) not added: $($_.Exception.Message)" }
     }
 } else {
