@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "WHDM – WarHead Download Manager",
   "short_name": "WHDM",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Send downloads, links, videos and music from Firefox to WarHead Download Manager, the free Windows download manager.",
   "homepage_url": "https://github.com/fezcode/WarHeadDownloadManager",
   "icons": {
