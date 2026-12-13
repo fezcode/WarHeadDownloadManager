@@ -90,12 +90,13 @@ public sealed class DownloadRow : INotifyPropertyChanged
             _ => i.Url,
         };
 
+        // The row's main action. Show in folder has its own button next to it.
         (ActionGlyph, ActionTip) = i.Status switch
         {
-            DownloadStatus.Completed => ("", "Show in folder"),
-            _ when i.IsActive || i.Status == DownloadStatus.Queued => ("", "Pause"),
-            DownloadStatus.Error => ("", "Retry"),
-            _ => ("", "Resume"),
+            DownloadStatus.Completed => ("\uE8A7", "Open"),
+            _ when i.IsActive || i.Status == DownloadStatus.Queued => ("\uE769", "Pause"),
+            DownloadStatus.Error => ("\uE72C", "Retry"),
+            _ => ("\uE768", "Resume"),
         };
     }
 

@@ -11,7 +11,7 @@
       <GridLength x:Key="ColProgress">184</GridLength>
       <GridLength x:Key="ColSpeed">92</GridLength>
       <GridLength x:Key="ColLeft">64</GridLength>
-      <GridLength x:Key="ColAction">44</GridLength>
+      <GridLength x:Key="ColAction">66</GridLength>
     </Grid.Resources>
     <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="*"/><RowDefinition Height="26"/></Grid.RowDefinitions>
     <Grid.ColumnDefinitions><ColumnDefinition Width="208"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -171,10 +171,16 @@
                          HorizontalAlignment="Right" VerticalAlignment="Center"/>
               <TextBlock Margin="0,2,0,0" Grid.Column="5" Text="{x:Bind EtaText, Mode=OneWay}" FontFamily="{StaticResource Numeric}" FontSize="13" Foreground="{ThemeResource MutedInk}"
                          HorizontalAlignment="Right" VerticalAlignment="Center"/>
-              <Button Grid.Column="6" Style="{StaticResource IconButton}" Width="28" Tag="{x:Bind Self}" Click="RowActionClick" HorizontalAlignment="Right"
-                      ToolTipService.ToolTip="{x:Bind ActionTip, Mode=OneWay}" AutomationProperties.Name="{x:Bind ActionTip, Mode=OneWay}">
-                <FontIcon Glyph="{x:Bind ActionGlyph, Mode=OneWay}" FontSize="13"/>
-              </Button>
+              <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Style="{StaticResource IconButton}" Width="28" Tag="{x:Bind Self}" Click="RowActionClick"
+                        ToolTipService.ToolTip="{x:Bind ActionTip, Mode=OneWay}" AutomationProperties.Name="{x:Bind ActionTip, Mode=OneWay}">
+                  <FontIcon Glyph="{x:Bind ActionGlyph, Mode=OneWay}" FontSize="16"/>
+                </Button>
+                <Button Style="{StaticResource IconButton}" Width="28" Tag="{x:Bind Self}" Click="RowFolderClick"
+                        ToolTipService.ToolTip="Show in folder" AutomationProperties.Name="Show in folder">
+                  <FontIcon Glyph="&#xE8B7;" FontSize="16"/>
+                </Button>
+              </StackPanel>
             </Grid>
           </DataTemplate>
         </ListView.ItemTemplate>

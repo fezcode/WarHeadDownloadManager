@@ -100,6 +100,11 @@ public sealed partial class MainWindow
         row.Refresh();
     }
 
+    void RowFolderClick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is DownloadRow row) Util.ShowInFolder(row.Item.FullPath);
+    }
+
     void DownloadDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
         if ((e.OriginalSource as FrameworkElement)?.DataContext is DownloadRow row) OpenItem(row.Item);

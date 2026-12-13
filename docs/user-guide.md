@@ -36,7 +36,7 @@
 | Progress | A bar and a percentage, or Done, Failed, Queued, Paused or Merge (ffmpeg at work) |
 | Speed, Left | Current speed and estimated time left, while running |
 
-The button at the end of each row does the obvious next thing: pause a running download, resume a paused one, retry a failed one, or show a finished one in its folder. Hover a row to see more, such as the number of connections or the error message.
+Each row ends with two buttons. The first does the obvious next thing: pause a running download, resume a paused one, retry a failed one, or open a finished one. The second shows the file in its folder, with it selected in Explorer. Hover a row to see more, such as the number of connections or the error message.
 
 **Details.** Select one download to see its address, where it is saved, the engine used (HTTP or yt-dlp with the chosen format), size and date. For a multi-connection download, the bar shows every connection's part of the file as it fills in.
 
