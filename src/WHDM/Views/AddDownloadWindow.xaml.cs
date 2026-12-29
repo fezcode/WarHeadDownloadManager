@@ -66,6 +66,7 @@ public sealed partial class AddDownloadWindow : Window
             p.IsAlwaysOnTop = owner == null; // from the browser or tray: stay above the browser, like IDM
         }
         WindowChrome.Place(this, WindowWidth, 330, owner, Open.Count);
+        WindowChrome.OnMoveEnded(this, FitHeight);
 
         foreach (var q in MediaChoice.VideoQualities) QualityBox.Items.Add(q);
         foreach (var c in MediaChoice.Containers) ContainerBox.Items.Add(c);
@@ -130,10 +131,12 @@ public sealed partial class AddDownloadWindow : Window
             Form.InvalidateMeasure();
             Form.Measure(new Size(WindowWidth, double.PositiveInfinity));
             Footer.Measure(new Size(WindowWidth, double.PositiveInfinity));
-            double height = Math.Min(36 + Form.DesiredSize.Height + Footer.DesiredSize.Height, 900);
+            double height = 36 + Form.DesiredSize.Height + Footer.DesiredSize.Height;
             double scale = WindowChrome.Scale(this);
             int frame = Math.Max(0, AppWindow.Size.Height - AppWindow.ClientSize.Height);
-            var size = new SizeInt32((int)(WindowWidth * scale), (int)Math.Ceiling(height * scale) + frame);
+            // Never taller than the screen: the form scrolls and the buttons stay in view.
+            int screen = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea.Height;
+            var size = new SizeInt32((int)(WindowWidth * scale), Math.Min((int)Math.Ceiling(height * scale) + frame, screen));
             if (AppWindow.Size.Height != size.Height) AppWindow.Resize(size);
         });
     }

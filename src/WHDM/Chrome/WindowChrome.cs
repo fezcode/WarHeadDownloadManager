@@ -22,6 +22,12 @@ internal static class WindowChrome
     [DllImport("user32.dll")] static extern uint GetDpiForWindow(nint window);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(nint window);
 
+    delegate nint SubclassProc(nint window, uint msg, nint wParam, nint lParam, nuint id, nuint data);
+    [DllImport("comctl32.dll")] static extern bool SetWindowSubclass(nint window, SubclassProc proc, nuint id, nuint data);
+    [DllImport("comctl32.dll")] static extern bool RemoveWindowSubclass(nint window, SubclassProc proc, nuint id);
+    [DllImport("comctl32.dll")] static extern nint DefSubclassProc(nint window, uint msg, nint wParam, nint lParam);
+    static readonly HashSet<SubclassProc> MoveHooks = new(); // keep alive: the native side only holds a pointer
+
     static readonly UISettings SystemSettings = new();
     public static string IconPath => Path.Combine(AppContext.BaseDirectory, "Assets", "WHDM.ico");
     public static bool Animations => SystemSettings.AnimationsEnabled;
@@ -83,6 +89,29 @@ internal static class WindowChrome
             area.X + (area.Width - size.Width) / 2 + offset,
             area.Y + (area.Height - size.Height) / 2 + offset,
             size.Width, size.Height));
+    }
+
+    /// <summary>
+    /// Runs an action each time the user finishes dragging the window. Windows' drag loop puts back the size
+    /// the window had when the drag began, so a resize made during a drag has to be repeated afterwards.
+    /// </summary>
+    public static void OnMoveEnded(Window window, Action action)
+    {
+        const uint WM_NCDESTROY = 0x0082, WM_EXITSIZEMOVE = 0x0232;
+        const nuint id = 0x5749;
+        SubclassProc? proc = null;
+        proc = (hwnd, msg, wParam, lParam, _, _) =>
+        {
+            if (msg == WM_EXITSIZEMOVE) action();
+            else if (msg == WM_NCDESTROY)
+            {
+                RemoveWindowSubclass(hwnd, proc!, id);
+                MoveHooks.Remove(proc!);
+            }
+            return DefSubclassProc(hwnd, msg, wParam, lParam);
+        };
+        MoveHooks.Add(proc);
+        SetWindowSubclass(Handle(window), proc, id, 0);
     }
 
     public static void BringToFront(Window window)
